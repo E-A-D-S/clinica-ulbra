@@ -2,6 +2,13 @@
 @section('title','Painel · Pacientes')
 @section('content')
 
+@if(auth()->user() && is_null(auth()->user()->two_factor_confirmed_at) && auth()->user()->email !== 'admin@demo.com')
+  <div class="alert alert-success" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <span>🔒 Proteja sua conta: ative a <b>verificação em duas etapas</b> com um aplicativo autenticador.</span>
+    <a class="btn btn-primary btn-sm" href="{{ route('seguranca') }}">Ativar agora</a>
+  </div>
+@endif
+
 <div class="section-head">
   <div>
     <h1>Pacientes cadastrados</h1>

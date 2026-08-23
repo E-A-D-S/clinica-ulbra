@@ -18,6 +18,9 @@ Route::match(['get', 'post'], '/form', [UserController::class, 'home'])->name('p
 Route::match(['get', 'post'], '/home', [UserController::class, 'homeScreen'])->name('paciente.homeScreen');
 Route::post('paciente/store', [UserController::class, 'store'])->middleware('throttle:6,1')->name('paciente.store');
 
+// Seguranca da conta (2FA + senha) em portugues
+Route::get('/seguranca', [UserController::class, 'seguranca'])->middleware('auth')->name('seguranca');
+
 // Login com Google (OAuth)
 Route::get('/auth/google', [UserController::class, 'redirectGoogle'])->name('google.redirect');
 Route::get('/auth/google/callback', [UserController::class, 'callbackGoogle'])->name('google.callback');

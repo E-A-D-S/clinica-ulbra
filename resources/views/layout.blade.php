@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   {{-- nao indexar em nenhum buscador enquanto o projeto nao estiver em uso real --}}
@@ -22,9 +23,10 @@
       </a>
       <nav class="topbar-actions">
         @auth
-          @can('admin')
+          @can('pacientes.ver')
             <a class="btn btn-ghost btn-sm" href="{{ route('paciente.index') }}">Painel</a>
           @endcan
+          <a class="btn btn-ghost btn-sm" href="{{ route('seguranca') }}">Segurança</a>
           <form action="/logout" method="post" style="display:inline">
             @csrf
             <button class="btn btn-ghost btn-sm" type="submit">Sair</button>

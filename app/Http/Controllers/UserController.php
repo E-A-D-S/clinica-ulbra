@@ -387,6 +387,15 @@ class UserController extends Controller
         return $pdf->stream('historico-' . $patient->id . '.pdf');
     }
 
+    // --- Seguranca da conta (2FA + senha), tudo em portugues ---
+    public function seguranca()
+    {
+        $user = Auth::user();
+        $twoFactorAtivo = !is_null($user->two_factor_secret) && !is_null($user->two_factor_confirmed_at);
+        $twoFactorPendente = !is_null($user->two_factor_secret) && is_null($user->two_factor_confirmed_at);
+        return view('seguranca', compact('user', 'twoFactorAtivo', 'twoFactorPendente'));
+    }
+
     // --- Login com Google (OAuth via Socialite) ---
     public function redirectGoogle()
     {
