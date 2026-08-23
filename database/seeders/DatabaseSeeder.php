@@ -52,17 +52,17 @@ class DatabaseSeeder extends Seeder
         $admin->givePermissionTo('admin');
         AuthorizedUser::updateOrCreate(['email' => 'admin@demo.com'], ['role' => 'dono', 'active' => true]);
 
-        // pacientes ficticios
+        // pacientes ficticios (nomes/cidades/enderecos claramente de EXEMPLO, nada que pareca real)
         $pacientes = [
-            ['Ana Souza', 'Rua das Flores', '12.345.678-9', '111.222.333-44', '1990-04-12', '(51) 99999-0001', 'Solteira', 'Charqueadas'],
-            ['Bruno Lima', 'Av. Brasil', '98.765.432-1', '222.333.444-55', '1985-09-30', '(51) 99999-0002', 'Casado', 'Charqueadas'],
-            ['Carla Mendes', 'Rua XV de Novembro', '45.678.912-3', '333.444.555-66', '1998-01-22', '(51) 99999-0003', 'Solteira', 'Triunfo'],
-            ['Diego Rocha', 'Rua do Sol', '78.912.345-6', '444.555.666-77', '1979-11-05', '(51) 99999-0004', 'Divorciado', 'Charqueadas'],
-            ['Elaine Costa', 'Rua Nova', '32.165.498-7', '555.666.777-88', '2001-06-18', '(51) 99999-0005', 'Solteira', 'General Camara'],
+            ['Fulano de Tal', 'Rua Exemplo', '00.000.001-0', '111.222.333-44', '1990-04-12', '(00) 90000-0001', 'Solteiro', 'Cidade Exemplo'],
+            ['Ciclana da Silva', 'Avenida Demonstracao', '00.000.002-0', '222.333.444-55', '1985-09-30', '(00) 90000-0002', 'Casada', 'Vila Modelo'],
+            ['Beltrano de Souza', 'Rua Ficticia', '00.000.003-0', '333.444.555-66', '1998-01-22', '(00) 90000-0003', 'Solteiro', 'Municipio Ficticio'],
+            ['Sicrano Teste', 'Travessa Modelo', '00.000.004-0', '444.555.666-77', '1979-11-05', '(00) 90000-0004', 'Divorciado', 'Cidade Demonstracao'],
+            ['Fulana Exemplo', 'Rua de Teste', '00.000.005-0', '555.666.777-88', '2001-06-18', '(00) 90000-0005', 'Solteira', 'Vila Teste'],
         ];
         $atendimentosDemo = [
-            ['sub' => 14, 'prof' => 'Estagiária Júlia', 'txt' => 'Sessão inicial. Paciente relatou ansiedade relacionada ao trabalho. Combinado acompanhamento semanal.'],
-            ['sub' => 7,  'prof' => 'Estagiária Júlia', 'txt' => 'Segunda sessão. Trabalhadas técnicas de respiração e organização da rotina. Boa adesão.'],
+            ['sub' => 14, 'prof' => 'Estagiaria Exemplo', 'txt' => 'Sessao inicial (dados de demonstracao). Anotacoes ficticias apenas para ilustrar o sistema.'],
+            ['sub' => 7,  'prof' => 'Estagiaria Exemplo', 'txt' => 'Segunda sessao (dados de demonstracao). Conteudo ficticio, sem relacao com pessoas reais.'],
         ];
 
         foreach ($pacientes as $p) {
