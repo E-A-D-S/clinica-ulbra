@@ -81,6 +81,11 @@ h1,h2,h3{line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
 .btn-sm{padding:7px 13px;font-size:.82rem}
 .btn-block{width:100%}
 
+/* acessibilidade: pular para o conteudo (aparece so no foco por teclado) */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:var(--primary);color:#fff;
+  padding:10px 16px;border-radius:0 0 8px 0;font-weight:600}
+.skip-link:focus{left:0}
+
 /* chip/etiqueta (papeis, status) */
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:600;
   background:color-mix(in srgb, var(--primary) 14%, transparent);color:var(--primary);

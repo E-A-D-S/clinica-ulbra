@@ -15,6 +15,7 @@
   @yield('scriptsjs')
 </head>
 <body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="{{ route('paciente.homeScreen') }}">
@@ -41,15 +42,15 @@
     </div>
   </header>
 
-  <main class="container main">
+  <main class="container main" id="conteudo">
     @if(session()->has('paciente'))
-      <div class="alert alert-success">{{ session()->get('paciente') }}</div>
+      <div class="alert alert-success" role="status" aria-live="polite">{{ session()->get('paciente') }}</div>
     @endif
     @yield('content')
   </main>
 
   <footer class="footer">
-    <div class="container">Clínica Escola ULBRA &middot; Sistema de gestão de pacientes</div>
+    <div class="container">Clínica Escola ULBRA &middot; Sistema de gestão de pacientes &middot; <a class="link" href="{{ route('privacidade') }}">Política de Privacidade</a></div>
   </footer>
 
   <!-- VLibras: tradutor de Libras (acessibilidade, widget oficial do governo) -->

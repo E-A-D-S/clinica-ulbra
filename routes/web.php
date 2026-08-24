@@ -18,6 +18,9 @@ Route::match(['get', 'post'], '/form', [UserController::class, 'home'])->name('p
 Route::match(['get', 'post'], '/home', [UserController::class, 'homeScreen'])->name('paciente.homeScreen');
 Route::post('paciente/store', [UserController::class, 'store'])->middleware('throttle:6,1')->name('paciente.store');
 
+// Politica de Privacidade (LGPD), publica
+Route::view('/privacidade', 'privacidade')->name('privacidade');
+
 // Seguranca da conta (2FA + senha) em portugues
 Route::get('/seguranca', [UserController::class, 'seguranca'])->middleware('auth')->name('seguranca');
 
