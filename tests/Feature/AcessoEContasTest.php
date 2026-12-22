@@ -298,7 +298,7 @@ class AcessoEContasTest extends TestCase
         $this->actingAs($dono)->get('/paciente/auditoria')->assertSee('acao.de.outro.tutor@clinica.test');
     }
 
-    private const XSS = '<script>alert(1)</script><img src=x onerror=alert(2)>';
+    private const XSS = '<script>alert(1)</script><img src=x onerror=a>'; // cabe em colunas de 50
 
     public function test_texto_do_paciente_e_escapado_nas_telas_da_equipe(): void
     {

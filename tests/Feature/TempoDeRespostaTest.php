@@ -104,7 +104,7 @@ class TempoDeRespostaTest extends TestCase
         $this->assertLessThan(120, abs($a - $b), "existe={$a} inexistente={$b}");
 
         config(['seguranca.redefinir_tempo_ms' => 0]);
-        for ($i = 0; $i < 8; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->post('/reset-password', $dados + ['email' => "x{$i}@clinica.test"]);
         }
         $this->post('/reset-password', $dados + ['email' => 'y@clinica.test'])->assertStatus(429);

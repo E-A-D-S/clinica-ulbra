@@ -141,4 +141,29 @@ class CompatibilidadeAtualizacaoTest extends TestCase
         $this->assertStringContainsString('/Subtype /Image', $pdf, 'o logotipo da ULBRA entra no PDF');
         $this->assertStringStartsWith('v3.', \Composer\InstalledVersions::getPrettyVersion('dompdf/dompdf'));
     }
+
+    public function test_migracao_nova_aumenta_colunas_sem_perder_nenhum_dado(): void
+    {
+        // volta ao banco como esta em producao (sem a migracao nova), grava dados, e atualiza
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->assertNotContains('2026_12_22_000000_amplia_colunas_do_paciente', DB::table('migrations')->pluck('migration')->all());
+
+        $dados = [
+            'name' => str_repeat('n', 100), 'email' => 'a@b.test', 'birth_date' => '1990-01-01', 'telephone' => '1', 'rg' => '2', 'cpf' => '3',
+            'address' => str_repeat('a', 50), 'Complement' => 'c', 'house_number' => '4', 'city' => 'd', 'district' => 'e',
+            'time_service' => 'f', 'consultation' => str_repeat('q', 100), 'name_father' => str_repeat('p', 100), 'address_father' => str_repeat('r', 100),
+            'created_at' => now(), 'updated_at' => now(), 'is_demo' => false,
+        ];
+        $id = DB::table('patients')->insertGetId($dados);
+
+        $this->artisan('migrate')->assertSuccessful();
+
+        $depois = (array) DB::table('patients')->find($id);
+        foreach (['name', 'address', 'consultation', 'name_father', 'address_father', 'telephone', 'cpf', 'email'] as $campo) {
+            $this->assertSame($dados[$campo], $depois[$campo], "{$campo} intacto");
+        }
+        // e agora cabem os tamanhos que a validacao aceita
+        DB::table('patients')->where('id', $id)->update(['consultation' => str_repeat('q', 500), 'address' => str_repeat('a', 150)]);
+        $this->assertSame(500, strlen(DB::table('patients')->find($id)->consultation));
+    }
 }

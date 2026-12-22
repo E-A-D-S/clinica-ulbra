@@ -131,4 +131,25 @@ class PadraoDaClinicaTest extends TestCase
 
         $this->post('/paciente/store', [])->assertSessionHasErrors(['consentimento', 'email']);
     }
+
+    public function test_texto_no_tamanho_maximo_que_o_formulario_aceita_cabe_no_banco(): void
+    {
+        // cada campo no limite da validacao (no PostgreSQL, coluna menor que isto dava erro 500)
+        $dados = [
+            'consentimento' => '1', 'email' => 'a@clinica.test', 'birth_date' => '1990-01-01',
+            'name' => str_repeat('n', 120), 'marital_status' => str_repeat('m', 40), 'telephone' => str_repeat('1', 20),
+            'rg' => str_repeat('2', 20), 'cpf' => str_repeat('3', 20), 'address' => str_repeat('a', 150),
+            'Complement' => str_repeat('c', 60), 'house_number' => str_repeat('4', 15), 'city' => str_repeat('d', 80),
+            'district' => str_repeat('b', 80), 'time_service' => str_repeat('t', 40), 'consultation' => str_repeat('q', 500),
+            'name_father' => str_repeat('p', 120), 'address_father' => str_repeat('r', 150), 'city_father' => str_repeat('s', 80),
+        ];
+
+        $this->post('/paciente/store', $dados)->assertSessionHasNoErrors()->assertRedirect(route('paciente.home'));
+
+        $p = Patient::withoutGlobalScopes()->first();
+        $this->assertNotNull($p);
+        $this->assertSame(500, strlen($p->consultation));
+        $this->assertSame(150, strlen($p->address));
+        $this->assertSame(120, strlen($p->name));
+    }
 }

@@ -21,7 +21,7 @@ class IgualaRedefinicaoDeSenha
         }
 
         $chave = 'redefinir-senha:' . $request->ip();
-        if (RateLimiter::tooManyAttempts($chave, 10)) {
+        if (RateLimiter::tooManyAttempts($chave, 5)) {
             throw new ThrottleRequestsException('Muitas tentativas. Aguarde um minuto.');
         }
         RateLimiter::hit($chave, 60);
