@@ -24,7 +24,7 @@
 <div class="card home-contact">
   <div>
     <b>Contato</b>
-    <p class="muted">WhatsApp: (00) 90000-0000 &middot; Atendimento apenas em período letivo.</p>
+    <p class="muted">WhatsApp: (00) 90000-0000 (número de exemplo) &middot; Atendimento apenas em período letivo.</p>
   </div>
   <a class="btn btn-soft" href="{{ route('paciente.home') }}">Ir para o cadastro</a>
 </div>

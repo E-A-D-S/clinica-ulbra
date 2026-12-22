@@ -139,6 +139,11 @@ class UserController extends Controller
         // validacao server-side de todos os campos
         $dados = $request->validate($this->regras());
 
+        // portfolio: tudo e conferido como no uso real, mas nada e gravado nem enviado
+        if (! config('clinica.guardar_cadastro')) {
+            return redirect()->route('paciente.home')->with('paciente', 'Cadastro de exemplo concluído com sucesso! Nada foi guardado nem enviado: este site é um projeto de portfólio.');
+        }
+
         $patient = Patient::create($dados);
         $this->registrarAuditoria('paciente.cadastrar', $patient, 'Cadastro de paciente');
 
