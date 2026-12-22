@@ -1,5 +1,6 @@
 @extends('layout')
 @section('title','Clínica Escola ULBRA')
+@section('vlibras', 'sim')
 @section('content')
 
 <section class="home-hero">

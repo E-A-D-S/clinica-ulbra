@@ -341,29 +341,6 @@ class SegurancaDemoTest extends TestCase
         $this->assertSame('E-mail ou senha incorretos.', trans('auth.failed'));
     }
 
-    public function test_login_com_email_inexistente_leva_tempo_parecido(): void
-    {
-        $this->usuario('estagiario', 'existe@clinica.test');
-        $this->post('/login', ['email' => 'aquecer@clinica.test', 'password' => 'x']); // aquece o hash falso
-
-        $medir = function (string $email): float {
-            RateLimiter::clear('login');
-            $melhor = INF;
-            foreach (range(1, 3) as $i) {
-                $t = hrtime(true);
-                $this->post('/login', ['email' => $email, 'password' => 'errada']);
-                $melhor = min($melhor, (hrtime(true) - $t) / 1e6);
-            }
-
-            return $melhor;
-        };
-        $existe = $medir('existe@clinica.test');
-        $falta = $medir('nao.existe@clinica.test');
-
-        // sem a conta falsa, o inexistente seria dezenas de vezes mais rapido
-        $this->assertGreaterThan($existe * 0.5, $falta, "existe={$existe}ms inexistente={$falta}ms");
-    }
-
     public function test_login_tem_limite_por_ip_mesmo_trocando_de_email(): void
     {
         $r = null;

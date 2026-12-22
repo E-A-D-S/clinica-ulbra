@@ -38,11 +38,61 @@ class CabecalhosTest extends TestCase
         }
     }
 
-    public function test_unsafe_eval_so_pelo_vlibras_e_valvula_de_emergencia_funciona(): void
+    public function test_vlibras_so_nas_paginas_publicas_e_com_as_origens_certas(): void
     {
-        // 'unsafe-eval' fica por causa do VLibras (Unity/WebAssembly); sem ele o tradutor de Libras nao abre
-        $this->assertStringContainsString("'unsafe-eval'", $this->csp('/login'));
+        Rbac::sincronizar();
+        $dono = User::factory()->create();
+        $dono->syncRoles(['dono']);
+        $paciente = \App\Models\Patient::create([
+            'name' => 'Real', 'birth_date' => '1990-01-01', 'telephone' => '0', 'rg' => '0', 'cpf' => '0', 'address' => 'x', 'Complement' => 'x',
+            'house_number' => '1', 'city' => 'x', 'district' => 'x', 'time_service' => 'x', 'consultation' => 'x',
+        ]);
 
+        // paginas publicas: com VLibras, as 3 APIs de traducao e o jsDelivr so no caminho dele
+        foreach (['/login', '/form', '/home', '/privacidade', '/forgot-password'] as $url) {
+            $r = $this->get($url);
+            $csp = (string) $r->headers->get('Content-Security-Policy');
+            $this->assertStringContainsString('vlibras-plugin.js', $r->getContent(), $url);
+            $this->assertMatchesRegularExpression("/connect-src [^;]*https:\/\/traducao2\.vlibras\.gov\.br [^;]*https:\/\/dicionario2\.vlibras\.gov\.br [^;]*https:\/\/repositorio\.vlibras\.gov\.br/", $csp, $url);
+            $this->assertStringContainsString("'unsafe-eval'", $csp);
+            $this->assertStringNotContainsString('https://cdn.jsdelivr.net ', $csp.' ', 'jsDelivr inteiro nao');
+            $this->assertStringContainsString('https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/', $csp);
+        }
+
+        // telas internas: sem VLibras na pagina e sem nenhuma origem dele nem 'unsafe-eval' no CSP
+        $internas = ['/paciente', '/paciente/arquivados', '/paciente/usuarios', '/paciente/auditoria', '/seguranca', "/paciente/view/{$paciente->id}", "/paciente/edit/{$paciente->id}", '/user/confirm-password'];
+        foreach ($internas as $url) {
+            $r = $this->actingAs($dono)->get($url);
+            $csp = (string) $r->headers->get('Content-Security-Policy');
+            $this->assertStringNotContainsString('vlibras', strtolower($r->getContent()), "VLibras na pagina interna {$url}");
+            $this->assertStringNotContainsString('vlibras.gov.br', $csp, $url);
+            $this->assertStringNotContainsString("'unsafe-eval'", $csp, $url);
+            $this->assertStringNotContainsString('spbgovbr-vlibras', $csp, $url);
+        }
+    }
+
+    public function test_fichas_e_pdfs_nao_ficam_guardados_no_navegador(): void
+    {
+        Rbac::sincronizar();
+        $dono = User::factory()->create();
+        $dono->syncRoles(['dono']);
+        $p = \App\Models\Patient::create([
+            'name' => 'Real', 'birth_date' => '1990-01-01', 'telephone' => '0', 'rg' => '0', 'cpf' => '0', 'address' => 'x', 'Complement' => 'x',
+            'house_number' => '1', 'city' => 'x', 'district' => 'x', 'time_service' => 'x', 'consultation' => 'x',
+        ]);
+        foreach (["/paciente/view/{$p->id}", "/paciente/edit/{$p->id}", "/paciente/generatePdf/{$p->id}", "/paciente/historico/{$p->id}", '/paciente', '/seguranca'] as $url) {
+            $cc = (string) $this->actingAs($dono)->get($url)->headers->get('Cache-Control');
+            $this->assertStringContainsString('no-store', $cc, $url);
+        }
+        // e quem nao esta logado (erro/redirecionamento da area interna) tambem
+        \Illuminate\Support\Facades\Auth::logout();
+        $this->assertStringContainsString('no-store', (string) $this->get("/paciente/view/{$p->id}")->headers->get('Cache-Control'));
+        // pagina publica pode ser guardada normalmente
+        $this->assertStringNotContainsString('no-store', (string) $this->get('/privacidade')->headers->get('Cache-Control'));
+    }
+
+    public function test_valvula_de_emergencia_do_csp_funciona(): void
+    {
         config(['seguranca.csp_scripts_inline' => true]);
         $this->assertMatchesRegularExpression("/script-src [^;]*'unsafe-inline'/", $this->csp('/login'));
     }

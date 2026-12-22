@@ -53,13 +53,17 @@
     <div class="container">Clínica Escola ULBRA &middot; Sistema de gestão de pacientes &middot; <a class="link" href="{{ route('privacidade') }}">Política de Privacidade</a></div>
   </footer>
 
-  <!-- VLibras: tradutor de Libras (acessibilidade, widget oficial do governo) -->
-  <div vw class="enabled">
-    <div vw-access-button class="active"></div>
-    <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
-  </div>
-  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-  <script src="/js/vlibras.js"></script>
+  {{-- VLibras (tradutor de Libras): so nas paginas publicas que pedem (@section('vlibras')).
+       Nas telas internas ele nao entra: manda para fora o texto clicado e ficha e dado de saude. --}}
+  @hasSection('vlibras')
+    @php(request()->attributes->set('usa_vlibras', true))
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script src="/js/vlibras.js"></script>
+  @endif
 
   <script src="/js/app.js"></script>
   @yield('scripts')

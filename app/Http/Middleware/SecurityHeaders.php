@@ -33,33 +33,48 @@ class SecurityHeaders
             $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        // Fichas, PDFs e telas de quem esta logado: o navegador e os intermediarios nao guardam copia
+        // (dado de saude). Vale tambem para erros e redirecionamentos dessas areas.
+        if ($request->user() || $request->is('paciente', 'paciente/*', 'seguranca')) {
+            $response->headers->set('Cache-Control', 'no-store, private, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+        }
+
         // Content-Security-Policy.
         // SCRIPTS: sem 'unsafe-inline'. Nenhuma pagina tem script dentro dela nem
         // onclick=/onsubmit= (tudo em /js/*.js), entao um <script> injetado nao roda.
-        // Sobra 'unsafe-eval' so por causa do VLibras (tradutor de Libras do governo): ele
-        // e uma aplicacao Unity/WebAssembly. Isso NAO pode ser provado daqui (a rede da
-        // nuvem nao alcanca vlibras.gov.br); por isso 'unsafe-eval' fica, e o plugin
-        // continua precisando das origens abaixo. Valvula de emergencia, sem mexer no codigo:
-        // CSP_SCRIPTS_INLINE=true devolve 'unsafe-inline' se o VLibras quebrar em producao.
+        // VLIBRAS (tradutor de Libras do governo): so as paginas PUBLICAS que o carregam
+        // (layout marca usa_vlibras) recebem as origens dele e 'unsafe-eval' (Unity/WebAssembly).
+        // As telas internas (fichas, equipe, auditoria, seguranca) nao carregam o VLibras, porque ele
+        // manda para fora o texto clicado, e ficha e dado de saude; ficam so com 'self'.
+        // O jsDelivr e liberado so no caminho do VLibras (/gh/spbgovbr-vlibras/), nao a CDN inteira.
+        // Isto NAO foi testado com o VLibras de verdade (a rede da nuvem nao alcanca vlibras.gov.br).
+        // Valvula de emergencia: CSP_SCRIPTS_INLINE=true devolve 'unsafe-inline' se ele quebrar em producao.
         // ESTILOS: 'unsafe-inline' fica (atributos style="" nas telas e estilos que o VLibras injeta).
-        // O resto trava o que mais importa: object/embed, enquadramento, base-uri e destino de formularios.
-        $vlibras = 'https://vlibras.gov.br https://cdn.jsdelivr.net';
+        $usaVlibras = (bool) $request->attributes->get('usa_vlibras', false);
         $inlineScripts = config('seguranca.csp_scripts_inline') ? "'unsafe-inline' " : '';
-        $csp = implode('; ', [
+        $vl = 'https://vlibras.gov.br';
+        $cdn = 'https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/';
+        // as paginas de erro antigas pedem o Bootstrap (com hash de integridade) neste arquivo
+        $bootstrapErro = 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css';
+        $apis = 'https://traducao2.vlibras.gov.br https://dicionario2.vlibras.gov.br https://repositorio.vlibras.gov.br';
+
+        $diretivas = [
             "default-src 'self'",
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'none'",
             "form-action 'self'",
-            "img-src 'self' data: {$vlibras}",
-            "font-src 'self' data: {$vlibras}",
-            "style-src 'self' 'unsafe-inline' {$vlibras}",
-            "script-src 'self' {$inlineScripts}'unsafe-eval' {$vlibras}",
-            "connect-src 'self' {$vlibras}",
+            "img-src 'self' data:".($usaVlibras ? " {$vl} {$cdn}" : ''),
+            "font-src 'self' data:".($usaVlibras ? " {$vl} {$cdn}" : ''),
+            "style-src 'self' 'unsafe-inline' {$bootstrapErro}".($usaVlibras ? " {$vl} {$cdn}" : ''),
+            "script-src 'self' {$inlineScripts}".($usaVlibras ? "'unsafe-eval' {$vl} {$cdn}" : ''),
+            "connect-src 'self'".($usaVlibras ? " {$vl} {$cdn} {$apis}" : ''),
             "worker-src 'self' blob:",
-            "child-src 'self' blob: {$vlibras}",
-            "media-src 'self' blob: {$vlibras}",
-        ]);
+            "child-src 'self' blob:".($usaVlibras ? " {$vl}" : ''),
+            "media-src 'self' blob:".($usaVlibras ? " {$vl} {$cdn}" : ''),
+        ];
+        $csp = implode('; ', array_map('rtrim', $diretivas));
         $response->header('Content-Security-Policy', $csp);
 
         return $response;

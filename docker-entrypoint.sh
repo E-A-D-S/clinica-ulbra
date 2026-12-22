@@ -3,8 +3,10 @@ set -euo pipefail
 
 # Render injeta a porta em $PORT (local usa 80)
 : "${PORT:=80}"
-sed -ri "s/Listen 80/Listen ${PORT}/" /etc/apache2/ports.conf
-sed -ri "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+# idempotente: pode rodar de novo no mesmo container (reinicio) e com porta que comeca com 80
+# (a troca antiga "Listen 80" -> "Listen $PORT" transformava 8080 em lixo na segunda vez)
+sed -ri "0,/^Listen [0-9]+\$/s//Listen ${PORT}/" /etc/apache2/ports.conf
+sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
 # sem chave nao ha cookie criptografado, 2FA nem sessao: melhor nao subir do que subir quebrado
 if [ -z "${APP_KEY:-}" ]; then

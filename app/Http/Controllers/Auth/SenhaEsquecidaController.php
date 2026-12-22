@@ -8,11 +8,12 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Timebox;
 use Laravel\Fortify\Contracts\RequestPasswordResetLinkViewResponse;
 
 /**
  * "Esqueci a senha" que nao revela quem tem conta: a resposta e SEMPRE a mesma, exista o
- * e-mail ou nao, e o envio acontece depois da resposta (o tempo nao denuncia o e-mail).
+ * e-mail ou nao, e o tempo de resposta e fixo (o tempo nao denuncia o e-mail).
  * Limite por IP. A conta de demonstracao nunca recebe link.
  */
 class SenhaEsquecidaController extends Controller
@@ -34,8 +35,9 @@ class SenhaEsquecidaController extends Controller
 
         $email = strtolower(trim($dados['email']));
 
-        // depois da resposta: o tempo de envio de e-mail nao diferencia conta existente de inexistente
-        app()->terminating(function () use ($email) {
+        // Tempo fixo (Timebox): com envio de e-mail so para conta existente, a resposta demoraria
+        // mais. (Mandar "depois da resposta" nao serve: no Apache a conexao so fecha ao fim.)
+        (new Timebox)->call(function () use ($email) {
             try {
                 $user = User::whereRaw('lower(email) = ?', [$email])->first();
                 if ($user && !$user->ehDemo()) {
@@ -44,7 +46,7 @@ class SenhaEsquecidaController extends Controller
             } catch (\Throwable $e) {
                 Log::warning('Falha ao enviar link de redefinicao de senha', ['erro' => class_basename($e)]);
             }
-        });
+        }, (int) config('seguranca.esqueci_tempo_ms') * 1000);
 
         return back()->with('status', trans('passwords.sent'));
     }

@@ -1,5 +1,6 @@
 @extends('layout')
 @section('title','Recuperar senha · Clínica ULBRA')
+@section('vlibras', 'sim')
 @section('content')
 
 <div class="auth-wrap">

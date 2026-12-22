@@ -31,5 +31,9 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="LOG_CHANNEL" value="null"/>
+        <!-- tempos minimos curtos: os testes de tempo ajustam o valor que precisam -->
+        <env name="LOGIN_TEMPO_MS" value="20"/>
+        <env name="ESQUECI_TEMPO_MS" value="20"/>
+        <env name="REDEFINIR_TEMPO_MS" value="20"/>
     </php>
 </phpunit>

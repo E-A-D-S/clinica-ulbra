@@ -1,5 +1,6 @@
 @extends('layout')
 @section('title','Cadastro de paciente · Clínica ULBRA')
+@section('vlibras', 'sim')
 @section('content')
 
 <div class="form-page">

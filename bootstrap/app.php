@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Middleware\ConfiaNoHost;
+use App\Http\Middleware\IgualaRedefinicaoDeSenha;
 use App\Http\Middleware\ProtegeContaDemo;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\ProxiesConfiaveis;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,15 +17,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Render termina o HTTPS antes do app. Confia no proxy para IP, porta e protocolo,
-        // mas NUNCA no cabecalho X-Forwarded-Host: o host vem so da configuracao.
+        // Render termina o HTTPS antes do app. Confia so nos intermediarios do Render/Cloudflare
+        // (App\Support\ProxiesConfiaveis) para IP, porta e protocolo, e NUNCA no cabecalho
+        // X-Forwarded-Host: o host vem so da configuracao.
         $middleware->trustProxies(
-            at: '*',
+            at: ProxiesConfiaveis::lista(),
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
                 | Request::HEADER_X_FORWARDED_AWS_ELB,
         );
+
+        // so o host do APP_URL (menos em /up e em ambiente local)
+        $middleware->prepend(ConfiaNoHost::class);
 
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/paciente');
@@ -31,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
 
         // conta de demonstracao: somente leitura
-        $middleware->web(append: [ProtegeContaDemo::class]);
+        $middleware->web(append: [ProtegeContaDemo::class, IgualaRedefinicaoDeSenha::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'two_factor_secret']);

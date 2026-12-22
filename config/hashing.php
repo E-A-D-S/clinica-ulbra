@@ -48,15 +48,15 @@ return [
     */
 
     'argon' => [
-        'memory' => 65536, // 64 MB
+        'memory' => 19456, // 19 MiB (minimo da OWASP): o plano do Render tem ~512 MB
         'threads' => 1,
-        'time' => 4,
+        'time' => 2,
     ],
 
     'argon2id' => [
-        'memory' => 65536, // 64 MB (acima do baseline OWASP de 19 MB)
-        'threads' => 1,
-        'time' => 4,
+        'memory' => 19456, // 19 MiB, t=2, p=1: perfil minimo recomendado pela OWASP. Senhas antigas
+        'threads' => 1,    // (64 MiB, t=4) continuam valendo e sao regravadas neste perfil no proximo login.
+        'time' => 2,
     ],
 
 ];
