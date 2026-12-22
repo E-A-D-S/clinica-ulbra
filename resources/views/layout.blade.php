@@ -16,6 +16,7 @@
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  @include('aviso-portfolio')
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="{{ route('paciente.homeScreen') }}">

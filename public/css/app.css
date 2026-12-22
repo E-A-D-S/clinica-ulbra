@@ -57,6 +57,9 @@ h1,h2,h3{line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
 .muted{color:var(--muted)}
 .main{flex:1;padding:34px 20px 60px}
 
+/* ---------- Aviso de portfolio ---------- */
+.aviso-portfolio{background:#1e293b;color:#fff;text-align:center;padding:8px 20px;font-size:.9rem;line-height:1.4}
+
 /* ---------- Topbar ---------- */
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
 .topbar-inner{display:flex;align-items:center;justify-content:space-between;height:66px;gap:12px}

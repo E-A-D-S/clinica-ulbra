@@ -134,6 +134,7 @@ class PadraoDaClinicaTest extends TestCase
 
     public function test_texto_no_tamanho_maximo_que_o_formulario_aceita_cabe_no_banco(): void
     {
+        config(['clinica.guardar_cadastro' => true]);
         // cada campo no limite da validacao (no PostgreSQL, coluna menor que isto dava erro 500)
         $dados = [
             'consentimento' => '1', 'email' => 'a@clinica.test', 'birth_date' => '1990-01-01',

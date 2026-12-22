@@ -10,6 +10,9 @@
   </div>
 </div>
 
+@if (! config('clinica.guardar_cadastro'))
+  <div class="alert alert-success" role="note" style="max-width:820px"><b>Nesta versão de portfólio, o cadastro público não guarda nem envia o que você preencher.</b> O texto abaixo mostra como a política seria no uso real da clínica.</div>
+@endif
 <div class="card" style="max-width:820px;line-height:1.7">
   <p class="muted" style="margin-top:0">Última atualização: {{ now()->format('d/m/Y') }}. Projeto acadêmico da Clínica Escola de Psicologia da ULBRA.</p>
 

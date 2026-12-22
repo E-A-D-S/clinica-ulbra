@@ -2,7 +2,7 @@
 
 Sistema web para cadastro e gestão de pacientes, feito como Trabalho de Conclusão de Curso na ULBRA. Tem formulário de entrada, área administrativa com controle de acesso por permissão, busca de pacientes e geração de ficha em PDF.
 
-> Projeto acadêmico. Todos os dados da demonstração são **fictícios**.
+> Projeto de portfólio, nascido de um TCC. Não é o site oficial da clínica. Todos os dados da demonstração são **fictícios**, e o cadastro público do site publicado confere os campos, mas **não guarda nem envia nada** (`GUARDAR_CADASTRO`, desligado por padrão).
 
 ## Funcionalidades
 - Cadastro de paciente por formulário.

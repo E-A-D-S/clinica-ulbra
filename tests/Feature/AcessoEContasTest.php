@@ -345,6 +345,7 @@ class AcessoEContasTest extends TestCase
 
     public function test_formulario_publico_nao_deixa_forcar_is_demo_nem_id(): void
     {
+        config(['clinica.guardar_cadastro' => true]);
         $this->post('/paciente/store', [
             'consentimento' => '1', 'is_demo' => '1', 'id' => 999, 'deleted_at' => '2020-01-01',
             'name' => 'Pessoa', 'email' => 'a@b.test', 'birth_date' => '1990-01-01', 'telephone' => '1', 'rg' => '1', 'cpf' => '9',

@@ -9,6 +9,7 @@
   <title>Bem vindo!!</title>
 </head>
 <body class="bg-warning">
+  <div class="bg-dark text-white text-center p-2" role="note"><b>Projeto de portfólio.</b> Não é o site oficial da clínica. Não envie dados reais.</div>
   <div class="px-4 text-center">
     <div>
       <h1>Bem vindo a Ulbra</h1>
@@ -27,7 +28,7 @@
       A criação do SISAM se deu a partir da percepção do déficit de profissionais de Psicologia nas instituições da região. A intenção é oferencer apoio conforme às demandas apresentadas, realizando trabalhos em grupos, visitas, palestras, campanhas, etc. 
       Tem interesse nos nossos projetos?</p>
       <p>Contate-nos no e-mail....</p> 
-      <p>E no WhatsApp: (00) 90000-0000</p> 
+      <p>E no WhatsApp: (00) 90000-0000 (número de exemplo)</p> 
 
     <p>Obs.: atendimento apenas em período letivo.</p> 
     
