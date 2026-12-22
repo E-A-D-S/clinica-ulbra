@@ -98,8 +98,24 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login)" = "200"
           # o PHP nao pode anunciar a versao e o Apache tambem nao
-          ! curl -sI http://localhost:8080/login | grep -i '^x-powered-by'
-          ! curl -sI http://localhost:8080/login | grep -iE '^server:.*[0-9]\.[0-9]'
+          # (com "if": uma linha comecada por "!" nunca derruba o job, mesmo com set -e)
+          cabecalhos="$(curl -sI http://localhost:8080/login)"
+          if grep -iE '^x-powered-by|^server:.*[0-9]\.[0-9]' <<< "${cabecalhos}"; then echo "versao exposta"; exit 1; fi
+          grep -qi '^content-security-policy' <<< "${cabecalhos}"
+          # memoria e processos do Apache na imagem real, para comparar com o limite do Render
+          docker stats --no-stream app
+          docker exec app apache2ctl -t
+          # reiniciar o mesmo container nao pode quebrar a porta
+          docker restart app
+          for i in $(seq 1 40); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up || true)" = "200" ] && break
+            sleep 2
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
+          # 40 visitas ao login ao mesmo tempo: o servico tem de continuar de pe
+          for i in $(seq 1 40); do curl -s -o /dev/null http://localhost:8080/login & done; sleep 1
+          docker stats --no-stream app; wait
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
 
       - name: Logs do contêiner (se algo falhou)
         if: failure()
