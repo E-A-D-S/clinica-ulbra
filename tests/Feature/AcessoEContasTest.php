@@ -179,8 +179,13 @@ class AcessoEContasTest extends TestCase
         $this->get('/seguranca')->assertOk(); // quem trocou continua logado
 
         $this->flushSession();
-        auth()->logout();
+        \Illuminate\Support\Facades\Auth::forgetGuards(); // "outro navegador": nada da requisicao anterior fica na memoria
         $this->withSession($outraSessao)->get('/seguranca')->assertRedirect('/login'); // a outra caiu
+
+        // controle positivo: sem trocar a senha, a mesma sessao antiga continuaria valendo
+        $this->flushSession();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->withSession(array_merge($outraSessao, ['password_hash_web' => $u->fresh()->getAuthPassword()]))->get('/seguranca')->assertOk();
     }
 
     // ---------- 6. Google e 2FA ----------

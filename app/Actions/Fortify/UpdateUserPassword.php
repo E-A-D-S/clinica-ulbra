@@ -30,7 +30,8 @@ class UpdateUserPassword implements UpdatesUserPasswords
             'password' => Hash::make($input['password']),
         ])->save();
 
-        // as outras sessoes e os "lembrar de mim" da conta deixam de valer; esta continua
-        \Illuminate\Support\Facades\Auth::guard('web')->logoutOtherDevices($input['password']);
+        // As outras sessoes e os "lembrar de mim" da conta deixam de valer sozinhos: o middleware
+        // authenticateSessions() (bootstrap/app.php) compara o hash da senha guardado em cada sessao
+        // e atualiza o desta, que continua logada.
     }
 }
