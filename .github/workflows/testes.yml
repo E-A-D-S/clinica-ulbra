@@ -1,0 +1,30 @@
+name: Testes e auditoria
+
+# Roda a cada push e a cada pull request: testes + composer audit (falha se houver aviso de seguranca)
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, zip, bcmath, sqlite3, pdo_sqlite, sodium
+          coverage: none
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Auditoria de seguranca das dependencias
+        run: composer audit
+
+      - name: Testes
+        run: php artisan test
