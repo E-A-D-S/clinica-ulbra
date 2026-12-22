@@ -135,7 +135,7 @@ return [
         // Features::registration(), // desativado: sem cadastro self-service (contas criadas pelo admin ou via login Google)
         Features::resetPasswords(),
         // Features::emailVerification(),
-        Features::updateProfileInformation(),
+        // Features::updateProfileInformation(), // desativado: o papel de acesso e ligado ao e-mail
         Features::updatePasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,

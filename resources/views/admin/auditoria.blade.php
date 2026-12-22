@@ -27,7 +27,7 @@
 @if(count($logs) === 0)
   <div class="card"><p class="muted" style="margin:0">Nenhum registro de auditoria ainda.</p></div>
 @else
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela, role para o lado">
   <table class="table">
     <thead>
       <tr><th>Data e hora</th><th>Quem</th><th>Ação</th><th>Detalhe</th><th>IP</th></tr>

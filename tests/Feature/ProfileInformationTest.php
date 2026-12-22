@@ -31,6 +31,7 @@ class ProfileInformationTest extends TestCase
                 ->call('updateProfileInformation');
 
         $this->assertEquals('Test Name', $user->fresh()->name);
-        $this->assertEquals('test@example.com', $user->fresh()->email);
+        // o e-mail define o papel de acesso, entao nao muda pelo perfil
+        $this->assertEquals($user->email, $user->fresh()->email);
     }
 }

@@ -2,7 +2,7 @@
 @section('title','Painel · Pacientes')
 @section('content')
 
-@if(auth()->user() && is_null(auth()->user()->two_factor_confirmed_at) && auth()->user()->email !== 'admin@demo.com')
+@if(auth()->user() && is_null(auth()->user()->two_factor_confirmed_at) && ! auth()->user()->ehDemo())
   <div class="alert alert-success" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <span>🔒 Proteja sua conta: ative a <b>verificação em duas etapas</b> com um aplicativo autenticador.</span>
     <a class="btn btn-primary btn-sm" href="{{ route('seguranca') }}">Ativar agora</a>
@@ -29,7 +29,7 @@
 @if(count($patient) === 0)
   <div class="card"><p class="muted" style="margin:0">Nenhum paciente encontrado.</p></div>
 @else
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela, role para o lado">
   <table class="table">
     <thead>
       <tr>

@@ -13,7 +13,7 @@
 @if(count($patient) === 0)
   <div class="card"><p class="muted" style="margin:0">Nenhum paciente arquivado.</p></div>
 @else
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela, role para o lado">
   <table class="table">
     <thead>
       <tr><th>Nome</th><th>Idade</th><th>Cidade</th><th>Arquivado em</th><th>Ações</th></tr>

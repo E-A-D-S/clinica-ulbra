@@ -28,6 +28,7 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 # garante as pastas de cache/log que o Laravel precisa antes do composer rodar
 RUN mkdir -p storage/framework/views storage/framework/cache/data storage/framework/sessions storage/logs bootstrap/cache
 
+RUN echo "expose_php=Off" > /usr/local/etc/php/conf.d/seguranca.ini
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
     && npm install --no-audit --no-fund && npm run build \
     && chown -R www-data:www-data storage bootstrap/cache

@@ -41,7 +41,8 @@ class UserController extends Controller
             'subject_type' => $patient ? 'Patient' : null,
             'subject_id'   => $patient?->id,
             'description'  => $descricao,
-            'ip'           => request()->ip(),
+            // o IP de quem visita a demo nao e guardado: a trilha dela e publica
+            'ip'           => $this->demoBloqueado() ? null : request()->ip(),
             'is_demo'      => $this->demoBloqueado(), // acoes da conta demo ficam no sandbox
         ]);
     }
@@ -100,7 +101,7 @@ class UserController extends Controller
     // para os dados de exemplo ficarem intactos. A equipe real tem acesso normal.
     private function demoBloqueado(): bool
     {
-        return optional(Auth::user())->email === 'admin@demo.com';
+        return (bool) optional(Auth::user())->ehDemo();
     }
 
     public function store(Request $request)
@@ -265,7 +266,7 @@ class UserController extends Controller
         $role = $this->usuarioEhDono() ? $dados['role'] : 'estagiario';
 
         // nao permite recriar/alterar um dono principal por aqui
-        if (in_array($email, $this->adminsAutorizados(), true)) {
+        if ($email === User::EMAIL_DEMO || in_array($email, $this->adminsAutorizados(), true)) {
             return back()->with('paciente', 'Este e-mail e um dono do sistema e nao pode ser alterado aqui.');
         }
 
@@ -331,7 +332,8 @@ class UserController extends Controller
     {
         if ($this->demoBloqueado()) {
             // conta demo: so a trilha ficticia, nunca a real
-            $logs = AuditLog::where('is_demo', true)->orderByDesc('created_at')->limit(300)->get();
+            $logs = AuditLog::where('is_demo', true)->orderByDesc('created_at')->limit(300)->get()
+                ->each(fn ($log) => $log->ip = null);
         } elseif ($this->usuarioEhDono()) {
             $logs = AuditLog::where('is_demo', false)->orderByDesc('created_at')->limit(300)->get();
         } else {
@@ -429,7 +431,7 @@ class UserController extends Controller
         );
 
         // define o papel a partir da lista de autorizados (dono/tutor/estagiario)
-        $autorizado = AuthorizedUser::where('email', $email)->where('active', true)->first();
+        $autorizado = AuthorizedUser::withoutGlobalScope('isola_demo')->where('email', $email)->where('active', true)->first();
         $role = $autorizado->role ?? null;
 
         // seguranca: o dono principal e sempre dono, mesmo que a tabela falhe

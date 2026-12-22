@@ -47,10 +47,20 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        // demo enxerga tudo (papel dono), mas a escrita fica bloqueada por ser a conta publica de demo
-        $admin->syncRoles(['dono']);
-        $admin->givePermissionTo('admin');
-        AuthorizedUser::updateOrCreate(['email' => 'admin@demo.com'], ['role' => 'dono', 'active' => true]);
+        // papel proprio, sem nenhum poder real (ver Rbac, ProtegeContaDemo e IsolaDemo)
+        $admin->syncRoles(['demo']);
+        $admin->syncPermissions([]);
+        AuthorizedUser::updateOrCreate(['email' => 'admin@demo.com'], ['role' => 'demo', 'active' => true, 'is_demo' => true]);
+
+        // papel so vale com autorizacao ativa: qualquer outra conta perde o acesso
+        $autorizados = AuthorizedUser::where('active', true)->pluck('email');
+        User::whereNotIn('email', $autorizados)
+            ->where(fn ($q) => $q->has('roles')->orHas('permissions'))
+            ->get()
+            ->each(function (User $user) {
+                $user->syncRoles([]);
+                $user->syncPermissions([]);
+            });
 
         // pacientes ficticios (nomes/cidades/enderecos claramente de EXEMPLO, nada que pareca real)
         $pacientes = [

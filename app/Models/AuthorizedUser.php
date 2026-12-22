@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\IsolaDemo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class AuthorizedUser extends Model
 {
-    use HasFactory;
+    use HasFactory, IsolaDemo;
 
     protected $fillable = ['email', 'role', 'invited_by', 'active', 'is_demo'];
 

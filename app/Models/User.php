@@ -60,4 +60,13 @@ class User extends Authenticatable
     protected $appends = [
         'profile_photo_url',
     ];
+
+    // conta publica de demonstracao (a senha aparece na tela de login)
+    public const EMAIL_DEMO = 'admin@demo.com';
+
+    // vale pelo papel OU pelo e-mail: perder um dos dois nao libera a conta
+    public function ehDemo(): bool
+    {
+        return $this->email === self::EMAIL_DEMO || $this->hasRole('demo');
+    }
 }
