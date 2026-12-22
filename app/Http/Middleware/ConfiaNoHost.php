@@ -20,6 +20,10 @@ class ConfiaNoHost extends TrustHosts
             return [];
         }
         $extras = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_HOSTS', ''))));
+        // o endereco que o Render informa vale sempre: um APP_URL digitado errado nao derruba o site
+        if ($render = strtolower(trim((string) env('RENDER_EXTERNAL_HOSTNAME', '')))) {
+            $extras[] = $render;
+        }
 
         return array_values(array_map(fn ($h) => '^'.preg_quote($h).'$', [$host, ...$extras]));
     }

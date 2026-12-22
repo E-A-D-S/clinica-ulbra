@@ -10,7 +10,8 @@ return [
 
     // Endereco publico do site. Em producao deve ser o https real: e dele que saem os
     // links dos e-mails (o host nunca vem de cabecalho enviado pelo visitante).
-    'url' => env('APP_URL', 'http://localhost'),
+    // sem APP_URL, usa o endereco que o proprio Render informa
+    'url' => env('APP_URL') ?: (env('RENDER_EXTERNAL_URL') ?: 'http://localhost'),
 
     'asset_url' => env('ASSET_URL'),
 

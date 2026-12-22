@@ -65,6 +65,17 @@ class ProxyEHostTest extends TestCase
         }
     }
 
+    public function test_app_url_errado_nao_derruba_o_endereco_do_render(): void
+    {
+        config(['app.url' => 'https://digitado-errado.exemplo.org']);
+        $_SERVER['RENDER_EXTERNAL_HOSTNAME'] = 'clinica.onrender.com';
+        try {
+            $this->assertSame(['^digitado\-errado\.exemplo\.org$', '^clinica\.onrender\.com$'], app(ConfiaNoHost::class)->hosts());
+        } finally {
+            unset($_SERVER['RENDER_EXTERNAL_HOSTNAME']);
+        }
+    }
+
     public function test_host_forjado_e_recusado_mas_up_passa(): void
     {
         config(['app.url' => 'https://clinica.exemplo.org']);
