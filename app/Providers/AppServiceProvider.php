@@ -30,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // todo {id} das rotas e numero: texto no lugar do id vira 404, nunca consulta estranha
+        \Illuminate\Support\Facades\Route::pattern('id', '[0-9]+');
+
         // PDFs sao pesados: limite por usuario (e por IP se nao houver usuario)
         RateLimiter::for('pdf', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
 

@@ -29,8 +29,15 @@ class ResetUserPassword implements ResetsUserPasswords
             'password' => $this->passwordRules(),
         ])->validate();
 
+        // quem recebeu o link no e-mail prova que a caixa e dele: conta antiga sem verificacao
+        // (senha, 2FA e sessoes de outra pessoa) e assumida antes de gravar a senha nova
+        \App\Support\Acesso::assumirContaNaoVerificada($user);
+
         $user->forceFill([
             'password' => Hash::make($input['password']),
         ])->save();
+
+        // agora com e-mail verificado, recebe o papel que a lista de autorizados da
+        \App\Support\Acesso::sincronizar($user);
     }
 }

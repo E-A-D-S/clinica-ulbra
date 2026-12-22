@@ -223,6 +223,7 @@ class SegurancaDemoTest extends TestCase
         $this->assertStringNotContainsString('Fulano Ficticio Demo', $corpo);
         $this->actingAs($this->dono)->get('/paciente/auditoria')->assertOk()->assertDontSee('fic@example.com');
 
+        $this->flushSession(); // outra pessoa, outra sessao
         $corpoDemo = $this->actingAs($this->demo)->get('/paciente')->assertOk()->getContent();
         $this->assertStringContainsString('Fulano Ficticio Demo', $corpoDemo);
         $this->assertStringNotContainsString('Maria Real Da Clinica', $corpoDemo);

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\AuthorizedUser;
 use App\Models\Patient;
 use App\Models\User;
+use App\Support\Acesso;
 use App\Support\Rbac;
 use Illuminate\Database\Seeder;
 use App\Models\AuditLog;
@@ -23,7 +24,7 @@ class DatabaseSeeder extends Seeder
         Rbac::sincronizar();
 
         // --- Donos autorizados (staff real) ---
-        foreach (['clinicaescolasj@gmail.com', 'dono@exemplo.com'] as $emailDono) {
+        foreach (Acesso::DONOS as $emailDono) {
             AuthorizedUser::updateOrCreate(
                 ['email' => $emailDono],
                 ['role' => 'dono', 'active' => true, 'is_demo' => false]
@@ -34,10 +35,9 @@ class DatabaseSeeder extends Seeder
         foreach (AuthorizedUser::where('active', true)->where('is_demo', false)->get() as $autorizado) {
             $existente = User::whereRaw('lower(email) = ?', [strtolower($autorizado->email)])->first();
             if ($existente && !$existente->ehDemo()) {
-                $existente->syncRoles([$autorizado->role]);
-                if ($autorizado->role === 'dono') {
-                    $existente->givePermissionTo('admin');
-                }
+                // so conta com e-mail verificado recebe papel (Acesso); a nao verificada entra
+                // pelo Google ou pelo "esqueci a senha", que provam o e-mail
+                Acesso::aplicar($existente, $autorizado->role);
             }
         }
 

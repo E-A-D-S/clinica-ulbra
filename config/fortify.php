@@ -140,7 +140,7 @@ return [
             'confirm' => true,
             // sem exigir confirmacao de senha: assim quem entra via Google
             // (sem senha conhecida) tambem consegue ativar o 2FA
-            'confirmPassword' => false,
+            'confirmPassword' => true, // mexer no 2FA (ver QR, codigos, desativar) pede a senha de novo
             // 'window' => 0,
         ]),
     ],

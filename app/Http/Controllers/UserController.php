@@ -8,6 +8,7 @@ use App\Models\AuthorizedUser;
 use Illuminate\Support\Facades\Log;
 use App\Models\Patient;
 use App\Models\User;
+use App\Support\Acesso;
 use App\Support\Rbac;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -60,6 +61,14 @@ class UserController extends Controller
             $query->where('is_demo', true);
         }
         return $query;
+    }
+
+    // quem abriu o prontuario de quem: so para a equipe real (a visita da demonstracao nao polui a trilha publica)
+    private function auditarAbertura(string $acao, Patient $patient, string $descricao): void
+    {
+        if (!$this->demoBloqueado()) {
+            $this->registrarAuditoria($acao, $patient, $descricao);
+        }
     }
 
     public function index()
@@ -171,6 +180,7 @@ class UserController extends Controller
         if (!$patient) {
             return redirect()->route('paciente.index');
         }
+        $this->auditarAbertura('paciente.abrir.edicao', $patient, 'Abriu a ficha para edicao');
         return view('admin.edit', compact('patient'));
     }
 
@@ -180,6 +190,7 @@ class UserController extends Controller
         if (!$patient) {
             return redirect()->route('paciente.index');
         }
+        $this->auditarAbertura('paciente.visualizar', $patient, 'Abriu o prontuario');
         return view('admin.view', compact('patient'));
     }
 
@@ -214,23 +225,14 @@ class UserController extends Controller
         return (bool) optional(Auth::user())->hasRole('dono');
     }
 
-    // aplica (ou remove) o papel no usuario ja existente, se houver
+    // aplica (ou remove) o papel no usuario ja existente, se houver. Conta com e-mail nao
+    // verificado nao recebe papel (ver App\Support\Acesso).
     private function aplicarPapelNoUsuario(string $email, ?string $role): void
     {
         $user = User::whereRaw('lower(email) = ?', [strtolower($email)])->first();
-        if (!$user || $user->ehDemo()) {
-            return; // a conta de demonstracao nunca recebe nem perde papel por aqui
+        if ($user) {
+            Acesso::aplicar($user, $role);
         }
-        if ($role) {
-            Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
-            $user->syncRoles([$role]);
-            if ($role === 'dono') {
-                $user->givePermissionTo('admin'); // compatibilidade
-            }
-        } else {
-            $user->syncRoles([]); // sem papel = sem acesso ao painel
-        }
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
     public function usuarios()
@@ -421,7 +423,7 @@ class UserController extends Controller
     // e-mails autorizados como admin (staff da clinica)
     private function adminsAutorizados()
     {
-        return ['clinicaescolasj@gmail.com', 'dono@exemplo.com'];
+        return Acesso::DONOS;
     }
 
     public function callbackGoogle()
@@ -446,34 +448,22 @@ class UserController extends Controller
         if ($user && $user->ehDemo()) {
             return redirect('/login')->withErrors(['email' => 'Não foi possível entrar com o Google. Tente novamente.']);
         }
-        $user ??= User::create([
-            'name' => $googleUser->getName() ?: 'Usuario Google',
-            'email' => $email,
-            'password' => bcrypt(Str::random(40)),
-            'email_verified_at' => now(),
-        ]);
-
-        // define o papel a partir da lista de autorizados (dono/tutor/estagiario).
-        // So vale linha REAL (is_demo = false): a equipe ficticia nunca concede papel.
-        $autorizado = AuthorizedUser::withoutGlobalScope('isola_demo')
-            ->whereRaw('lower(email) = ?', [$email])->where('active', true)->where('is_demo', false)->first();
-        $role = $autorizado->role ?? null;
-
-        // seguranca: o dono principal e sempre dono, mesmo que a tabela falhe
-        if (in_array($email, $this->adminsAutorizados(), true)) {
-            $role = 'dono';
-        }
-
-        if ($role) {
-            Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
-            $user->syncRoles([$role]);
-            if ($role === 'dono') {
-                $user->givePermissionTo('admin'); // compatibilidade
-            }
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        if ($user) {
+            // conta antiga sem verificacao (criada por outra pessoa?): quem prova o e-mail assume
+            Acesso::assumirContaNaoVerificada($user);
         } else {
-            $user->syncRoles([]); // sem autorizacao = sem acesso ao painel
+            // forceFill: email_verified_at nao e preenchivel em massa (a versao antiga perdia esse campo)
+            $user = (new User)->forceFill([
+                'name' => $googleUser->getName() ?: 'Usuario Google',
+                'email' => $email,
+                'password' => bcrypt(Str::random(40)),
+                'email_verified_at' => now(),
+            ]);
+            $user->save();
         }
+
+        // papel a partir da lista de autorizados REAIS e ativos (dono/tutor/estagiario)
+        $role = Acesso::sincronizar($user);
 
         // se havia uma sessao (por exemplo a da demonstracao), sai dela por completo antes de entrar
         if (Auth::check()) {
@@ -482,7 +472,15 @@ class UserController extends Controller
         request()->session()->invalidate();
         request()->session()->regenerateToken();
 
-        Auth::login($user, true);
+        // com a verificacao em duas etapas ativa, o Google NAO basta: pede o codigo, como no login
+        // com senha (mesma sessao parcial do Fortify). Nunca "lembrar de mim" pelo Google.
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            request()->session()->put(['login.id' => $user->getKey(), 'login.remember' => false]);
+
+            return redirect()->route('two-factor.login');
+        }
+
+        Auth::login($user, false);
         request()->session()->regenerate();
 
         return redirect($role ? route('paciente.index') : route('paciente.homeScreen'));

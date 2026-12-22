@@ -30,6 +30,20 @@
 
   <div id="alerta-2fa"></div>
 
+  {{-- pedido de senha antes de mexer no 2FA (aparece quando o servidor responde 423) --}}
+  <div id="confirmar-senha" hidden class="alert" role="alertdialog" aria-labelledby="confirmar-senha-titulo">
+    <p id="confirmar-senha-titulo" style="margin:0 0 8px"><b>Confirme sua senha para continuar.</b></p>
+    <div class="field" style="max-width:300px">
+      <label for="senha-confirmacao">Senha</label>
+      <input class="input" id="senha-confirmacao" type="password" autocomplete="current-password">
+    </div>
+    <p id="senha-confirmacao-erro" role="alert" style="margin:0 0 8px;color:var(--danger,#b91c1c)"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" type="button" id="senha-confirmacao-ok">Confirmar</button>
+      <button class="btn btn-ghost" type="button" id="senha-confirmacao-cancelar">Cancelar</button>
+    </div>
+  </div>
+
   {{-- botões conforme o estado --}}
   <div id="acoes-2fa">
     @if($twoFactorAtivo)

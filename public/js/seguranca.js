@@ -13,17 +13,54 @@
     alvo.replaceChildren(caixa);
   }
 
+  /* Mexer no 2FA pede a senha de novo (o servidor responde 423). Mostra o campo de senha
+     da propria tela, confirma em /user/confirm-password e repete o pedido uma vez. */
+  function pedirSenha() {
+    return new Promise(function (resolve) {
+      var caixa = document.getElementById('confirmar-senha');
+      var campo = document.getElementById('senha-confirmacao');
+      var ok = document.getElementById('senha-confirmacao-ok');
+      var cancelar = document.getElementById('senha-confirmacao-cancelar');
+      var erro = document.getElementById('senha-confirmacao-erro');
+      caixa.hidden = false;
+      campo.value = '';
+      erro.textContent = '';
+      campo.focus();
+      function fechar(resultado) {
+        caixa.hidden = true;
+        ok.removeEventListener('click', enviar);
+        cancelar.removeEventListener('click', desistir);
+        resolve(resultado);
+      }
+      function desistir() { fechar(false); }
+      async function enviar() {
+        var r = await fetch('/user/confirm-password', { method: 'POST', headers: cabecalhos, body: JSON.stringify({ password: campo.value }) });
+        if (r.ok) { fechar(true); } else { erro.textContent = 'Senha incorreta. Tente de novo.'; campo.focus(); }
+      }
+      ok.addEventListener('click', enviar);
+      cancelar.addEventListener('click', desistir);
+    });
+  }
+
+  async function chamar(url, opcoes) {
+    var r = await fetch(url, opcoes);
+    if (r.status === 423 && await pedirSenha()) {
+      r = await fetch(url, opcoes);
+    }
+    return r;
+  }
+
   async function carregarQr() {
-    var qr = await (await fetch('/user/two-factor-qr-code', { headers: json })).json();
+    var qr = await (await chamar('/user/two-factor-qr-code', { headers: json })).json();
     // o SVG do QR vem do proprio servidor (biblioteca do 2FA), nunca de entrada de usuario
     document.getElementById('qr-2fa').innerHTML = qr.svg;
-    var chave = await (await fetch('/user/two-factor-secret-key', { headers: json })).json();
+    var chave = await (await chamar('/user/two-factor-secret-key', { headers: json })).json();
     document.getElementById('chave-2fa').textContent = chave.secretKey;
   }
 
   async function ativar2fa() {
     try {
-      var r = await fetch('/user/two-factor-authentication', { method: 'POST', headers: cabecalhos });
+      var r = await chamar('/user/two-factor-authentication', { method: 'POST', headers: cabecalhos });
       if (!r.ok) throw new Error();
       await carregarQr();
       document.getElementById('acoes-2fa').style.display = 'none';
@@ -36,7 +73,7 @@
   async function confirmar2fa() {
     var code = document.getElementById('codigo-2fa').value.trim();
     if (!/^[0-9]{6}$/.test(code)) { aviso('alerta-2fa', 'Digite o código de 6 dígitos do aplicativo.'); return; }
-    var r = await fetch('/user/confirmed-two-factor-authentication', {
+    var r = await chamar('/user/confirmed-two-factor-authentication', {
       method: 'POST', headers: cabecalhos, body: JSON.stringify({ code: code })
     });
     if (r.ok) {
@@ -47,18 +84,18 @@
   }
 
   async function cancelar2fa() {
-    await fetch('/user/two-factor-authentication', { method: 'DELETE', headers: cabecalhos });
+    await chamar('/user/two-factor-authentication', { method: 'DELETE', headers: cabecalhos });
     location.reload();
   }
 
   async function desativar2fa() {
     if (!window.confirm('Desativar a verificação em duas etapas desta conta?')) return;
-    await fetch('/user/two-factor-authentication', { method: 'DELETE', headers: cabecalhos });
+    await chamar('/user/two-factor-authentication', { method: 'DELETE', headers: cabecalhos });
     location.reload();
   }
 
   async function verCodigos() {
-    var codigos = await (await fetch('/user/two-factor-recovery-codes', { headers: json })).json();
+    var codigos = await (await chamar('/user/two-factor-recovery-codes', { headers: json })).json();
     var lista = document.getElementById('lista-codigos');
     lista.replaceChildren.apply(lista, codigos.map(function (c) {
       var li = document.createElement('li');

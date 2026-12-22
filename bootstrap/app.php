@@ -31,6 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // so o host do APP_URL (menos em /up e em ambiente local)
         $middleware->prepend(ConfiaNoHost::class);
 
+        // trocar a senha encerra as outras sessoes da conta
+        $middleware->authenticateSessions();
+
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/paciente');
 
