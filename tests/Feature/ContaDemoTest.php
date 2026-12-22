@@ -134,8 +134,8 @@ class ContaDemoTest extends TestCase
 
         foreach (Route::getRoutes() as $rota) {
             foreach (array_diff($rota->methods(), ['GET', 'HEAD', 'OPTIONS']) as $metodo) {
-                if ($rota->getName() === 'paciente.store' || str_starts_with($rota->uri(), '_')) {
-                    continue; // formulario publico: qualquer visitante pode enviar
+                if (str_starts_with($rota->uri(), '_')) {
+                    continue; // rotas internas
                 }
                 $url = '/' . preg_replace('/\{[^}]+\}/', (string) $real->id, $rota->uri());
                 $this->actingAs($this->demo->fresh())->call($metodo, $url, [

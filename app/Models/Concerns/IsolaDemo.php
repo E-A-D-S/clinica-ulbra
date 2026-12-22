@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Isolamento da conta de demonstracao na base de cada consulta: com ela
- * logada, o modelo so devolve registros ficticios, em qualquer tela, atual ou futura.
+ * Isolamento nos DOIS sentidos, na base de cada consulta: com a conta de demonstracao
+ * logada, o modelo so devolve registros ficticios; com qualquer outro usuario logado
+ * (a equipe real), so devolve registros reais. Sem ninguem logado (cadastro publico,
+ * console, seeder) a consulta fica como esta.
  */
 trait IsolaDemo
 {
@@ -16,8 +18,8 @@ trait IsolaDemo
     {
         static::addGlobalScope('isola_demo', function (Builder $query) {
             $user = Auth::user();
-            if ($user instanceof User && $user->ehDemo()) {
-                $query->where($query->getModel()->getTable() . '.is_demo', true);
+            if ($user instanceof User) {
+                $query->where($query->getModel()->getTable() . '.is_demo', $user->ehDemo());
             }
         });
     }

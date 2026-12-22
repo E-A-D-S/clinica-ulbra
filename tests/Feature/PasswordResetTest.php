@@ -43,8 +43,8 @@ class PasswordResetTest extends TestCase
 
     public function test_reset_para_conta_com_senha(): void
     {
-        // ex.: admin de demonstracao / usuario comum criado com senha
-        $u = $this->criaUsuario('admin@demo.com');
+        // usuario comum criado com senha
+        $u = $this->criaUsuario('estagiaria@clinica.test');
         $this->assertTrue($this->fluxoReset($u));
     }
 
@@ -56,10 +56,16 @@ class PasswordResetTest extends TestCase
         $this->assertTrue($this->fluxoReset($u));
     }
 
-    public function test_email_inexistente_nao_revela_e_nao_quebra(): void
+    public function test_email_inexistente_recebe_a_mesma_resposta_de_um_existente(): void
     {
-        // Fortify responde de forma generica (nao revela se o e-mail existe)
-        $this->post('/forgot-password', ['email' => 'naoexiste@nada.com'])
-            ->assertSessionHasErrors('email'); // mensagem generica de "nao encontramos"
+        $this->criaUsuario('existe@clinica.test');
+
+        $a = $this->from('/forgot-password')->post('/forgot-password', ['email' => 'existe@clinica.test']);
+        $b = $this->from('/forgot-password')->post('/forgot-password', ['email' => 'naoexiste@nada.test']);
+
+        $a->assertSessionHas('status', trans('passwords.sent'))->assertSessionHasNoErrors();
+        $b->assertSessionHas('status', trans('passwords.sent'))->assertSessionHasNoErrors();
+        $this->assertSame($a->headers->get('Location'), $b->headers->get('Location'));
+        $this->assertSame($a->getStatusCode(), $b->getStatusCode());
     }
 }

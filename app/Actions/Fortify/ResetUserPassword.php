@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
 
 class ResetUserPassword implements ResetsUserPasswords
@@ -19,6 +20,11 @@ class ResetUserPassword implements ResetsUserPasswords
      */
     public function reset($user, array $input)
     {
+        // a senha da conta publica de demonstracao nunca muda
+        if ($user->ehDemo()) {
+            throw ValidationException::withMessages(['email' => trans('passwords.token')]);
+        }
+
         Validator::make($input, [
             'password' => $this->passwordRules(),
         ])->validate();

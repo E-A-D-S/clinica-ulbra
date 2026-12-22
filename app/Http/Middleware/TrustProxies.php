@@ -19,9 +19,9 @@ class TrustProxies extends Middleware
      *
      * @var int
      */
+    // X-Forwarded-Host NAO e confiavel: o host vem so da configuracao (APP_URL), nunca de cabecalho do cliente.
     protected $headers =
         Request::HEADER_X_FORWARDED_FOR |
-        Request::HEADER_X_FORWARDED_HOST |
         Request::HEADER_X_FORWARDED_PORT |
         Request::HEADER_X_FORWARDED_PROTO |
         Request::HEADER_X_FORWARDED_AWS_ELB;

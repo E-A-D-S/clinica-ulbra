@@ -33,7 +33,7 @@ Route::prefix('paciente')->middleware('auth')->group(function () {
     Route::match(['get', 'post'], '/arquivados', [UserController::class, 'arquivados'])->middleware('can:pacientes.arquivar')->name('paciente.arquivados');
     Route::put('/restaurar/{id}', [UserController::class, 'restaurar'])->middleware('can:pacientes.arquivar')->name('paciente.restaurar');
     Route::post('/atendimento/{id}', [UserController::class, 'storeAtendimento'])->middleware('can:atendimentos.registrar')->name('paciente.atendimento.store');
-    Route::match(['get', 'post'], '/historico/{id}', [UserController::class, 'historicoPdf'])->middleware('can:pacientes.imprimir')->name('paciente.historico');
+    Route::match(['get', 'post'], '/historico/{id}', [UserController::class, 'historicoPdf'])->middleware(['can:pacientes.imprimir', 'throttle:pdf'])->name('paciente.historico');
 
     // Equipe (gestao de acessos por papel) e Auditoria
     Route::get('/usuarios', [UserController::class, 'usuarios'])->middleware('can:usuarios.gerenciar')->name('paciente.usuarios');
@@ -45,7 +45,7 @@ Route::prefix('paciente')->middleware('auth')->group(function () {
     Route::match(['get', 'post'], '/edit/{id}', [UserController::class, 'edit'])->middleware('can:pacientes.editar')->name('paciente.edit');
     Route::match(['get', 'post'], '/view/{id}', [UserController::class, 'view'])->middleware('can:pacientes.ver')->name('paciente.view');
     Route::put('/update/{id}', [UserController::class, 'update'])->middleware('can:pacientes.editar')->name('paciente.update');
-    Route::match(['get', 'post'], 'generatePdf/{id}', [UserController::class, 'generatePdf'])->middleware('can:pacientes.imprimir')->name('paciente.generatePdf');
+    Route::match(['get', 'post'], 'generatePdf/{id}', [UserController::class, 'generatePdf'])->middleware(['can:pacientes.imprimir', 'throttle:pdf'])->name('paciente.generatePdf');
     Route::delete('/{id}', [UserController::class, 'destroy'])->middleware('can:pacientes.arquivar')->name('paciente.destroy');
 });
 

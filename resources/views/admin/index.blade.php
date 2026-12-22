@@ -21,7 +21,7 @@
     </p>
   </div>
   <form class="search-form" action="{{ route('paciente.index') }}" method="GET" role="search">
-    <input class="input" type="search" name="search" value="{{ request('search') }}" placeholder="Buscar por nome">
+    <input class="input" type="search" name="search" value="{{ is_string(request('search')) ? request('search') : '' }}" placeholder="Buscar por nome">
     <button class="btn btn-primary" type="submit">Buscar</button>
   </form>
 </div>

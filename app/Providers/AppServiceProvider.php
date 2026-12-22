@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // PDFs sao pesados: limite por usuario (e por IP se nao houver usuario)
+        RateLimiter::for('pdf', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
+
         // Render (e outros proxies) terminam o HTTPS antes do app.
         // Sem isso o Laravel gera URLs http e o login quebra.
         if ($this->app->environment('production')) {
