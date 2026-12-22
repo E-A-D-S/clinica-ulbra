@@ -2,7 +2,7 @@
 @section('title','Painel · Pacientes')
 @section('content')
 
-@if(auth()->user() && is_null(auth()->user()->two_factor_confirmed_at) && auth()->user()->email !== 'admin@demo.com')
+@if(auth()->user() && is_null(auth()->user()->two_factor_confirmed_at) && ! auth()->user()->ehDemo())
   <div class="alert alert-success" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <span>🔒 Proteja sua conta: ative a <b>verificação em duas etapas</b> com um aplicativo autenticador.</span>
     <a class="btn btn-primary btn-sm" href="{{ route('seguranca') }}">Ativar agora</a>
@@ -21,7 +21,7 @@
     </p>
   </div>
   <form class="search-form" action="{{ route('paciente.index') }}" method="GET" role="search">
-    <input class="input" type="search" name="search" value="{{ request('search') }}" placeholder="Buscar por nome">
+    <input class="input" type="search" name="search" value="{{ is_string(request('search')) ? request('search') : '' }}" placeholder="Buscar por nome">
     <button class="btn btn-primary" type="submit">Buscar</button>
   </form>
 </div>
@@ -29,7 +29,7 @@
 @if(count($patient) === 0)
   <div class="card"><p class="muted" style="margin:0">Nenhum paciente encontrado.</p></div>
 @else
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela, role para o lado">
   <table class="table">
     <thead>
       <tr>
@@ -53,7 +53,7 @@
             @can('pacientes.editar')<a class="btn btn-soft btn-sm" href="{{ route('paciente.edit',$p->id) }}">Editar</a>@endcan
             @can('pacientes.imprimir')<a class="btn btn-soft btn-sm" href="{{ route('paciente.generatePdf',$p->id) }}" target="_blank">Imprimir</a>@endcan
             @can('pacientes.arquivar')
-            <form action="{{ route('paciente.destroy',$p->id) }}" method="post" onsubmit="return confirm('Arquivar este paciente? O histórico continua guardado e pode ser restaurado.')" style="display:inline">
+            <form action="{{ route('paciente.destroy',$p->id) }}" method="post" data-confirmar="Arquivar este paciente? O histórico continua guardado e pode ser restaurado." style="display:inline">
               @csrf
               @method('delete')
               <button type="submit" class="btn btn-soft btn-sm">Arquivar</button>

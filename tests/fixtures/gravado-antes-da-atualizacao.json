@@ -1,0 +1,10 @@
+{
+    "app_key": "base64:S0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0s=",
+    "senha": "senha1234",
+    "hash_argon2id": "$argon2id$v=19$m=65536,t=4,p=1$aWViaFhucUxVdVFsWmFCUA$nY0QcWt8jUYceFsM7jTEDOwGleyD1FP0BHHjw+xHcFk",
+    "hash_bcrypt": "$2y$12$DZwQXkJradOH7LzbfZYIeO0xS/L4qMuGN7DWcQzN71V/DtYSt4MIC",
+    "dois_fatores_secret": "eyJpdiI6ImZlRUxCUjEyYkNOSFJLZDB5bkpXYkE9PSIsInZhbHVlIjoiRWk5S0UwVmhwQWdGYVhlaUpLais5UmhMN05FKzV4M25OZk9FbldzMGRPdz0iLCJtYWMiOiIzOTU2ZDMzZTcwODMzNjJhOTA4ZGQwMmIwYzE5YjU3YzNkYTMxNTZkNjk5OWY5YjY2ZDk1NDU5MmU0OTA1NjViIiwidGFnIjoiIn0=",
+    "dois_fatores_secret_texto": "JBSWY3DPEHPK3PXP",
+    "dois_fatores_codigos": "eyJpdiI6ImlBdExObnpzdHEzV2IzR1NGeExoelE9PSIsInZhbHVlIjoiTk1pSS9tSmlnbGo5b0k3THJ1Uk1Qd0NmMFJ3NWR3d0RsS3BYNXNYK2hoR09YenFQZHV6a3NvbytTMTZDVUZtRCIsIm1hYyI6IjkzN2NkM2ZiM2YxN2RlY2U4MGE2Mzk0YWZkNGFlZDc2MTM1ZTFiYjk4MDI5MmFlNjIyODA2NjBjOWQzZTZiMDgiLCJ0YWciOiIifQ==",
+    "versao_laravel": "9.52.24"
+}

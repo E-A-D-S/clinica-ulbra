@@ -1,0 +1,122 @@
+name: Testes e auditoria
+
+# Roda a cada push e a cada pull request:
+#  - testes em SQLite e em PostgreSQL 16 + composer audit (falha se houver aviso de seguranca)
+#  - imagem Docker de verdade, com PostgreSQL, exigindo 200 em /up e /login
+# As actions estao presas pelo hash do commit (o numero depois do # e a versao daquele hash).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Testes (${{ matrix.banco }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        banco: [sqlite, pgsql]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: senha-descartavel-so-do-teste
+          POSTGRES_DB: clinica_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, zip, bcmath, sqlite3, pdo_sqlite, pdo_pgsql, sodium
+          coverage: none
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Auditoria de seguranca das dependencias
+        run: composer audit
+
+      - name: Testes em SQLite
+        if: matrix.banco == 'sqlite'
+        run: php artisan test
+
+      - name: Testes em PostgreSQL 16
+        if: matrix.banco == 'pgsql'
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: clinica_teste
+          DB_USERNAME: postgres
+          DB_PASSWORD: senha-descartavel-so-do-teste
+        run: php artisan test
+
+  docker:
+    name: Imagem Docker + PostgreSQL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Montar a imagem completa
+        run: docker build -t clinica-ci .
+
+      - name: Subir PostgreSQL e a aplicacao (chaves descartaveis, geradas agora)
+        run: |
+          set -euo pipefail
+          # nenhum segredo do repositorio: tudo nasce aqui e morre com o job
+          DB_SENHA="$(openssl rand -hex 16)"
+          APP_KEY="base64:$(openssl rand -base64 32)"
+          echo "::add-mask::${DB_SENHA}"
+          echo "::add-mask::${APP_KEY}"
+          docker network create ci
+          docker run -d --name pg --network ci -e POSTGRES_PASSWORD="${DB_SENHA}" -e POSTGRES_DB=clinica postgres:16
+          for i in $(seq 1 30); do docker exec pg pg_isready -U postgres -d clinica && break; sleep 2; done
+          docker run -d --name app --network ci -p 8080:8080 \
+            -e PORT=8080 -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY="${APP_KEY}" -e APP_URL=http://localhost:8080 \
+            -e DB_CONNECTION=pgsql -e DB_HOST=pg -e DB_PORT=5432 -e DB_DATABASE=clinica -e DB_USERNAME=postgres -e DB_PASSWORD="${DB_SENHA}" \
+            -e SESSION_DRIVER=database -e CACHE_STORE=file -e MAIL_MAILER=log -e LOG_CHANNEL=stderr \
+            clinica-ci
+
+      - name: Esperar o /up e exigir 200 em /up e /login
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            codigo="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up || true)"
+            [ "${codigo}" = "200" ] && break
+            sleep 3
+          done
+          docker logs app 2>&1 | tail -40
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login)" = "200"
+          # o PHP nao pode anunciar a versao e o Apache tambem nao
+          # (com "if": uma linha comecada por "!" nunca derruba o job, mesmo com set -e)
+          cabecalhos="$(curl -sI http://localhost:8080/login)"
+          if grep -iE '^x-powered-by|^server:.*[0-9]\.[0-9]' <<< "${cabecalhos}"; then echo "versao exposta"; exit 1; fi
+          grep -qi '^content-security-policy' <<< "${cabecalhos}"
+          # memoria e processos do Apache na imagem real, para comparar com o limite do Render
+          docker stats --no-stream app
+          docker exec app apache2ctl -t
+          # reiniciar o mesmo container nao pode quebrar a porta
+          docker restart app
+          for i in $(seq 1 40); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up || true)" = "200" ] && break
+            sleep 2
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
+          # 40 visitas ao login ao mesmo tempo: o servico tem de continuar de pe
+          for i in $(seq 1 40); do curl -s -o /dev/null http://localhost:8080/login & done; sleep 1
+          docker stats --no-stream app; wait
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
+
+      - name: Logs do contêiner (se algo falhou)
+        if: failure()
+        run: docker logs app 2>&1 | tail -100

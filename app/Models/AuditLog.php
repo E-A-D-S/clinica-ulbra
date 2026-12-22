@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\IsolaDemo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditLog extends Model
 {
-    use HasFactory;
+    use HasFactory, IsolaDemo;
 
     protected $fillable = [
         'user_id', 'user_email', 'user_role',

@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow">
   <title>@yield('title', 'Clínica ULBRA')</title>
-  <script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script src="/js/tema.js"></script>
   <link rel="stylesheet" href="/css/app.css">
   @yield('scriptsjs')
 </head>
@@ -35,7 +35,7 @@
         @else
           <a class="btn btn-ghost btn-sm" href="/login">Entrar</a>
         @endauth
-        <button class="theme-toggle" type="button" onclick="alternarTema()" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+        <button class="theme-toggle" type="button" data-alternar-tema aria-label="Alternar tema claro e escuro" title="Alternar tema">
           <span class="theme-icon">🌙</span>
         </button>
       </nav>
@@ -53,16 +53,19 @@
     <div class="container">Clínica Escola ULBRA &middot; Sistema de gestão de pacientes &middot; <a class="link" href="{{ route('privacidade') }}">Política de Privacidade</a></div>
   </footer>
 
-  <!-- VLibras: tradutor de Libras (acessibilidade, widget oficial do governo) -->
-  <div vw class="enabled">
-    <div vw-access-button class="active"></div>
-    <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
-  </div>
-  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-  <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+  {{-- VLibras (tradutor de Libras): so nas paginas publicas que pedem (@section('vlibras')).
+       Nas telas internas ele nao entra: manda para fora o texto clicado e ficha e dado de saude. --}}
+  @hasSection('vlibras')
+    @php(request()->attributes->set('usa_vlibras', true))
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script src="/js/vlibras.js"></script>
+  @endif
 
   <script src="/js/app.js"></script>
-  <script src="/js/agePermission.js"></script>
   @yield('scripts')
 </body>
 </html>

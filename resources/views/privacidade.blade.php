@@ -1,5 +1,6 @@
 @extends('layout')
 @section('title','Política de Privacidade')
+@section('vlibras', 'sim')
 @section('content')
 
 <div class="section-head">

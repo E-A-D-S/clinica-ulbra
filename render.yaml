@@ -5,22 +5,35 @@ services:
     name: clinica-ulbra
     runtime: docker
     plan: free
+    healthCheckPath: /up
     envVars:
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
         value: "false"
+      - key: APP_URL
+        sync: false        # endereco https do site (ex.: https://clinica-ulbra.onrender.com): sai nos links dos e-mails
       - key: DB_CONNECTION
         value: pgsql
       - key: APP_KEY
         sync: false        # cole uma chave: php artisan key:generate --show
       - key: DATABASE_URL
-        sync: false        # cole a connection string do Neon (postgres://...)
+        sync: false        # cole a connection string do Neon (postgres://...?sslmode=require)
       - key: SESSION_DRIVER
+        value: database    # sessao no banco: sobrevive a reinicio e a deploy
+      - key: CACHE_STORE
         value: file
-      - key: CACHE_DRIVER
-        value: file
-      - key: MAIL_MAILER
-        value: log
       - key: LOG_CHANNEL
         value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: MAIL_MAILER
+        value: log         # modo log: nao envia e-mail de verdade (troque por smtp quando houver servidor)
+      - key: MAIL_FROM_ADDRESS
+        value: nao-responder@clinica-ulbra.local
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false        # https://SEU-SITE/auth/google/callback

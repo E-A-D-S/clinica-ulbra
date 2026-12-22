@@ -1,6 +1,5 @@
 <?php
 
-use App\Providers\RouteServiceProvider;
 use Laravel\Fortify\Features;
 
 return [
@@ -61,7 +60,7 @@ return [
     |
     */
 
-    'home' => RouteServiceProvider::HOME,
+    'home' => '/paciente',
 
     /*
     |--------------------------------------------------------------------------
@@ -135,13 +134,13 @@ return [
         // Features::registration(), // desativado: sem cadastro self-service (contas criadas pelo admin ou via login Google)
         Features::resetPasswords(),
         // Features::emailVerification(),
-        Features::updateProfileInformation(),
+        // Features::updateProfileInformation(), // desativado: o papel de acesso e ligado ao e-mail
         Features::updatePasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
             // sem exigir confirmacao de senha: assim quem entra via Google
             // (sem senha conhecida) tambem consegue ativar o 2FA
-            'confirmPassword' => false,
+            'confirmPassword' => true, // mexer no 2FA (ver QR, codigos, desativar) pede a senha de novo
             // 'window' => 0,
         ]),
     ],

@@ -38,12 +38,19 @@ class Rbac
         'estagiario' => [
             'pacientes.cadastrar', 'pacientes.ver', 'pacientes.imprimir', 'atendimentos.registrar',
         ],
+        // abre as telas para demonstracao; escrita e dados reais sao barrados em
+        // ProtegeContaDemo (toda escrita) e IsolaDemo (toda consulta)
+        'demo' => [
+            'pacientes.ver', 'pacientes.editar', 'pacientes.imprimir', 'pacientes.arquivar',
+            'usuarios.gerenciar', 'auditoria.ver',
+        ],
     ];
 
     public const ROTULOS = [
         'dono'       => 'Dono',
         'tutor'      => 'Tutor',
         'estagiario' => 'Estagiário',
+        'demo'       => 'Demonstração',
     ];
 
     // cria/atualiza papeis e permissoes de forma idempotente

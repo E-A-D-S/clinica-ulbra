@@ -50,15 +50,15 @@
 @endif
 
 @can('atendimentos.registrar')
-@if(optional(auth()->user())->email !== 'admin@demo.com')
+@if(! auth()->user()->ehDemo())
 <div class="card" style="margin-bottom:18px">
   <form action="{{ route('paciente.atendimento.store',$patient->id) }}" method="post">
     @csrf
     <div class="form-grid">
-      <div class="field"><label>Data e hora *</label><input class="input" type="datetime-local" name="data_hora" value="{{ old('data_hora') }}" required></div>
-      <div class="field"><label>Profissional / estagiário</label><input class="input" name="profissional" value="{{ old('profissional') }}"></div>
+      <div class="field"><label for="f-data_hora">Data e hora *</label><input id="f-data_hora" class="input" type="datetime-local" name="data_hora" value="{{ old('data_hora') }}" required></div>
+      <div class="field"><label for="f-profissional">Profissional / estagiário</label><input id="f-profissional" class="input" name="profissional" value="{{ old('profissional') }}"></div>
     </div>
-    <div class="field"><label>Anotações da sessão *</label><textarea class="input" name="anotacoes" required>{{ old('anotacoes') }}</textarea></div>
+    <div class="field"><label for="f-anotacoes">Anotações da sessão *</label><textarea id="f-anotacoes" class="input" name="anotacoes" required>{{ old('anotacoes') }}</textarea></div>
     <button type="submit" class="btn btn-primary">Registrar atendimento</button>
   </form>
 </div>

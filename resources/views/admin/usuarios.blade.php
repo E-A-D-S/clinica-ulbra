@@ -43,7 +43,7 @@
 @if(count($autorizados) === 0)
   <div class="card"><p class="muted" style="margin:0">Nenhum acesso liberado ainda.</p></div>
 @else
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela, role para o lado">
   <table class="table">
     <thead>
       <tr><th>E-mail</th><th>Papel</th><th>Status</th><th>Ações</th></tr>
@@ -69,7 +69,7 @@
               @csrf @method('put')
               <button type="submit" class="btn btn-soft btn-sm">{{ $a->active ? 'Desativar' : 'Ativar' }}</button>
             </form>
-            <form action="{{ route('paciente.usuarios.destroy',$a->id) }}" method="post" onsubmit="return confirm('Remover o acesso de {{ $a->email }}?')" style="display:inline">
+            <form action="{{ route('paciente.usuarios.destroy',$a->id) }}" method="post" data-confirmar="Remover o acesso de {{ $a->email }}?" style="display:inline">
               @csrf @method('delete')
               <button type="submit" class="btn btn-soft btn-sm">Remover</button>
             </form>

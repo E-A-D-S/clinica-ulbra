@@ -29,5 +29,9 @@ class UpdateUserPassword implements UpdatesUserPasswords
         $user->forceFill([
             'password' => Hash::make($input['password']),
         ])->save();
+
+        // As outras sessoes e os "lembrar de mim" da conta deixam de valer sozinhos: o middleware
+        // authenticateSessions() (bootstrap/app.php) compara o hash da senha guardado em cada sessao
+        // e atualiza o desta, que continua logada.
     }
 }
