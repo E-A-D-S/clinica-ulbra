@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -74,7 +75,7 @@ class SegurancaDemoTest extends TestCase
         $this->assertSame(['demo'], $this->demo->fresh()->getRoleNames()->all());
     }
 
-    /** @dataProvider emailsFicticios */
+    #[DataProvider('emailsFicticios')]
     public function test_google_com_email_ficticio_da_equipe_demo_nao_ganha_papel(string $email): void
     {
         $this->seed();
@@ -90,7 +91,7 @@ class SegurancaDemoTest extends TestCase
         $this->actingAs($u)->get('/paciente')->assertForbidden();
     }
 
-    public function emailsFicticios(): array
+    public static function emailsFicticios(): array
     {
         return [
             'tutora' => ['tutora.demo@example.com'],

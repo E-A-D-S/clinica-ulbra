@@ -53,7 +53,7 @@
             @can('pacientes.editar')<a class="btn btn-soft btn-sm" href="{{ route('paciente.edit',$p->id) }}">Editar</a>@endcan
             @can('pacientes.imprimir')<a class="btn btn-soft btn-sm" href="{{ route('paciente.generatePdf',$p->id) }}" target="_blank">Imprimir</a>@endcan
             @can('pacientes.arquivar')
-            <form action="{{ route('paciente.destroy',$p->id) }}" method="post" onsubmit="return confirm('Arquivar este paciente? O histórico continua guardado e pode ser restaurado.')" style="display:inline">
+            <form action="{{ route('paciente.destroy',$p->id) }}" method="post" data-confirmar="Arquivar este paciente? O histórico continua guardado e pode ser restaurado." style="display:inline">
               @csrf
               @method('delete')
               <button type="submit" class="btn btn-soft btn-sm">Arquivar</button>

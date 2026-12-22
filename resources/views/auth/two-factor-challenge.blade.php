@@ -1,57 +1,41 @@
-<x-guest-layout>
-    <x-jet-authentication-card>
-        <x-slot name="logo">
-            <x-jet-authentication-card-logo />
-        </x-slot>
+@extends('layout')
+@section('title','Verificação em duas etapas · Clínica ULBRA')
+@section('content')
 
-        <div x-data="{ recovery: false }">
-            <div class="mb-4 text-sm text-gray-600" x-show="! recovery">
-                {{ __('Please confirm access to your account by entering the authentication code provided by your authenticator application.') }}
-            </div>
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <img class="auth-logo" src="/img/ulbra.png" alt="ULBRA">
+      <h1>Verificação em duas etapas</h1>
+      <p class="muted">Digite o código de 6 dígitos do seu aplicativo autenticador. Se perdeu o acesso ao aplicativo, use um código de recuperação.</p>
+    </div>
 
-            <div class="mb-4 text-sm text-gray-600" x-show="recovery">
-                {{ __('Please confirm access to your account by entering one of your emergency recovery codes.') }}
-            </div>
+    @if ($errors->any())
+      <div class="alert alert-danger" role="alert">
+        @foreach ($errors->all() as $erro)<div>{{ $erro }}</div>@endforeach
+      </div>
+    @endif
 
-            <x-jet-validation-errors class="mb-4" />
+    <form method="POST" action="{{ route('two-factor.login') }}">
+      @csrf
 
-            <form method="POST" action="{{ route('two-factor.login') }}">
-                @csrf
+      <div class="field">
+        <label for="code">Código do aplicativo</label>
+        <input class="input" id="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" autofocus>
+      </div>
 
-                <div class="mt-4" x-show="! recovery">
-                    <x-jet-label for="code" value="{{ __('Code') }}" />
-                    <x-jet-input id="code" class="block mt-1 w-full" type="text" inputmode="numeric" name="code" autofocus x-ref="code" autocomplete="one-time-code" />
-                </div>
+      <p class="muted" style="text-align:center;margin:4px 0 12px">ou</p>
 
-                <div class="mt-4" x-show="recovery">
-                    <x-jet-label for="recovery_code" value="{{ __('Recovery Code') }}" />
-                    <x-jet-input id="recovery_code" class="block mt-1 w-full" type="text" name="recovery_code" x-ref="recovery_code" autocomplete="one-time-code" />
-                </div>
+      <div class="field">
+        <label for="recovery_code">Código de recuperação</label>
+        <input class="input" id="recovery_code" type="text" name="recovery_code" autocomplete="one-time-code">
+      </div>
 
-                <div class="flex items-center justify-end mt-4">
-                    <button type="button" class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
-                                    x-show="! recovery"
-                                    x-on:click="
-                                        recovery = true;
-                                        $nextTick(() => { $refs.recovery_code.focus() })
-                                    ">
-                        {{ __('Use a recovery code') }}
-                    </button>
+      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
 
-                    <button type="button" class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
-                                    x-show="recovery"
-                                    x-on:click="
-                                        recovery = false;
-                                        $nextTick(() => { $refs.code.focus() })
-                                    ">
-                        {{ __('Use an authentication code') }}
-                    </button>
+    <p class="auth-alt"><a class="link" href="{{ route('login') }}">Voltar ao login</a></p>
+  </div>
+</div>
 
-                    <x-jet-button class="ml-4">
-                        {{ __('Log in') }}
-                    </x-jet-button>
-                </div>
-            </form>
-        </div>
-    </x-jet-authentication-card>
-</x-guest-layout>
+@endsection

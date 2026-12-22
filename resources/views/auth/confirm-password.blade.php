@@ -1,28 +1,32 @@
-<x-guest-layout>
-    <x-jet-authentication-card>
-        <x-slot name="logo">
-            <x-jet-authentication-card-logo />
-        </x-slot>
+@extends('layout')
+@section('title','Confirmar senha · Clínica ULBRA')
+@section('content')
 
-        <div class="mb-4 text-sm text-gray-600">
-            {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-        </div>
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <img class="auth-logo" src="/img/ulbra.png" alt="ULBRA">
+      <h1>Confirmar senha</h1>
+      <p class="muted">Esta é uma área protegida. Confirme sua senha para continuar.</p>
+    </div>
 
-        <x-jet-validation-errors class="mb-4" />
+    @if ($errors->any())
+      <div class="alert alert-danger" role="alert">
+        @foreach ($errors->all() as $erro)<div>{{ $erro }}</div>@endforeach
+      </div>
+    @endif
 
-        <form method="POST" action="{{ route('password.confirm') }}">
-            @csrf
+    <form method="POST" action="{{ route('password.confirm') }}">
+      @csrf
 
-            <div>
-                <x-jet-label for="password" value="{{ __('Password') }}" />
-                <x-jet-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" autofocus />
-            </div>
+      <div class="field">
+        <label for="password">Senha</label>
+        <input class="input" id="password" type="password" name="password" required autocomplete="current-password" autofocus>
+      </div>
 
-            <div class="flex justify-end mt-4">
-                <x-jet-button class="ml-4">
-                    {{ __('Confirm') }}
-                </x-jet-button>
-            </div>
-        </form>
-    </x-jet-authentication-card>
-</x-guest-layout>
+      <button type="submit" class="btn btn-primary btn-block">Confirmar</button>
+    </form>
+  </div>
+</div>
+
+@endsection

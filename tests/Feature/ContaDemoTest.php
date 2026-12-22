@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -95,12 +96,12 @@ class ContaDemoTest extends TestCase
     }
 
     // cada tentativa de fuga: a conta como e, com o e-mail trocado e com o papel de dono
-    public function variacoes(): array
+    public static function variacoes(): array
     {
         return ['normal' => ['admin@demo.com', 'demo'], 'e-mail trocado' => ['outro@x.com', 'demo'], 'papel de dono' => ['admin@demo.com', 'dono']];
     }
 
-    /** @dataProvider variacoes */
+    #[DataProvider('variacoes')]
     public function test_demo_nao_le_nada_real_em_nenhuma_rota(string $email, string $papel)
     {
         $real = $this->dadosReais();
@@ -123,7 +124,7 @@ class ContaDemoTest extends TestCase
         $this->assertGreaterThan(15, $visitadas);
     }
 
-    /** @dataProvider variacoes */
+    #[DataProvider('variacoes')]
     public function test_demo_nao_muda_nada_em_nenhuma_rota(string $email, string $papel)
     {
         $real = $this->dadosReais();

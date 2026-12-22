@@ -69,7 +69,7 @@
               @csrf @method('put')
               <button type="submit" class="btn btn-soft btn-sm">{{ $a->active ? 'Desativar' : 'Ativar' }}</button>
             </form>
-            <form action="{{ route('paciente.usuarios.destroy',$a->id) }}" method="post" onsubmit="return confirm('Remover o acesso de {{ $a->email }}?')" style="display:inline">
+            <form action="{{ route('paciente.usuarios.destroy',$a->id) }}" method="post" data-confirmar="Remover o acesso de {{ $a->email }}?" style="display:inline">
               @csrf @method('delete')
               <button type="submit" class="btn btn-soft btn-sm">Remover</button>
             </form>

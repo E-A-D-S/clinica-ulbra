@@ -2,20 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Laravel\Jetstream\HasProfilePhoto;
-use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens;
     use HasFactory;
-    use HasProfilePhoto;
     use HasRoles;
     use Notifiable;
     use TwoFactorAuthenticatable;
@@ -52,21 +47,12 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    /**
-     * The accessors to append to the model's array form.
-     *
-     * @var array
-     */
-    protected $appends = [
-        'profile_photo_url',
-    ];
-
     // conta publica de demonstracao (a senha aparece na tela de login)
     public const EMAIL_DEMO = 'admin@demo.com';
 
     // vale pelo papel OU pelo e-mail: perder um dos dois nao libera a conta
     public function ehDemo(): bool
     {
-        return $this->email === self::EMAIL_DEMO || $this->hasRole('demo');
+        return strtolower(trim((string) $this->email)) === self::EMAIL_DEMO || $this->hasRole('demo');
     }
 }

@@ -180,7 +180,8 @@ table.table tbody tr:hover{background:var(--surface-2)}
 .form-head{margin-bottom:18px}
 .form-head h1{margin:0 0 4px}
 .resp-details{margin-top:8px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;background:var(--surface-2)}
-.resp-details summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.resp-details legend{font-weight:600;color:var(--muted);padding:0 6px}
+[hidden]{display:none !important}
 .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
 .dt-label{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
 .dt-val{font-weight:600}

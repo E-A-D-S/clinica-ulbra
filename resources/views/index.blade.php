@@ -28,6 +28,16 @@
         <div class="field"><label for="f-marital_status">Estado civil</label><input id="f-marital_status" class="input" name="marital_status" value="{{ old('marital_status') }}"></div>
       </div>
 
+      {{-- Responsável: logo depois do estado civil, como no formulário de 2022. Só é obrigatório para menor de 18 anos (public/js/app.js). --}}
+      <fieldset class="resp-details" id="bloco-responsavel">
+        <legend>Responsável (para menores de idade)</legend>
+        <div class="form-grid">
+          <div class="field"><label for="f-name_father">Nome do responsável</label><input id="f-name_father" class="input" name="name_father" value="{{ old('name_father') }}"></div>
+          <div class="field"><label for="f-address_father">Endereço do responsável</label><input id="f-address_father" class="input" name="address_father" value="{{ old('address_father') }}"></div>
+          <div class="field"><label for="f-city_father">Cidade do responsável</label><input id="f-city_father" class="input" name="city_father" value="{{ old('city_father') }}"></div>
+        </div>
+      </fieldset>
+
       <div class="form-grid">
         <div class="field"><label for="f-email">E-mail *</label><input id="f-email" class="input" type="email" name="email" value="{{ old('email') }}" placeholder="voce@email.com" required></div>
       </div>
@@ -51,15 +61,6 @@
       </div>
 
       <div class="field"><label for="f-consultation">Motivo da consulta *</label><textarea id="f-consultation" class="input" name="consultation" required>{{ old('consultation') }}</textarea></div>
-
-      <details class="resp-details">
-        <summary>Responsável (para menores de idade)</summary>
-        <div class="form-grid" style="margin-top:12px">
-          <div class="field"><label for="f-name_father">Nome do responsável</label><input id="f-name_father" class="input" name="name_father" value="{{ old('name_father') }}"></div>
-          <div class="field"><label for="f-address_father">Endereço do responsável</label><input id="f-address_father" class="input" name="address_father" value="{{ old('address_father') }}"></div>
-          <div class="field"><label for="f-city_father">Cidade do responsável</label><input id="f-city_father" class="input" name="city_father" value="{{ old('city_father') }}"></div>
-        </div>
-      </details>
 
       <div class="lgpd-box">
         <p class="lgpd-title">Proteção de dados (LGPD)</p>

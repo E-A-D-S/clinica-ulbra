@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow">
   <title>@yield('title', 'Clínica ULBRA')</title>
-  <script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script src="/js/tema.js"></script>
   <link rel="stylesheet" href="/css/app.css">
   @yield('scriptsjs')
 </head>
@@ -35,7 +35,7 @@
         @else
           <a class="btn btn-ghost btn-sm" href="/login">Entrar</a>
         @endauth
-        <button class="theme-toggle" type="button" onclick="alternarTema()" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+        <button class="theme-toggle" type="button" data-alternar-tema aria-label="Alternar tema claro e escuro" title="Alternar tema">
           <span class="theme-icon">🌙</span>
         </button>
       </nav>
@@ -59,10 +59,9 @@
     <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
   </div>
   <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-  <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+  <script src="/js/vlibras.js"></script>
 
   <script src="/js/app.js"></script>
-  <script src="/js/agePermission.js"></script>
   @yield('scripts')
 </body>
 </html>

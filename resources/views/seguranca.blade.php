@@ -34,11 +34,11 @@
   <div id="acoes-2fa">
     @if($twoFactorAtivo)
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-soft" type="button" onclick="verCodigos()">Ver códigos de recuperação</button>
-        <button class="btn btn-soft" type="button" onclick="desativar2fa()">Desativar</button>
+        <button class="btn btn-soft" type="button" data-acao="verCodigos">Ver códigos de recuperação</button>
+        <button class="btn btn-soft" type="button" data-acao="desativar2fa">Desativar</button>
       </div>
     @elseif(!$twoFactorPendente)
-      <button class="btn btn-primary" type="button" onclick="ativar2fa()">Ativar verificação em duas etapas</button>
+      <button class="btn btn-primary" type="button" data-acao="ativar2fa">Ativar verificação em duas etapas</button>
     @endif
   </div>
 
@@ -54,8 +54,8 @@
       <input class="input" id="codigo-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-primary" type="button" onclick="confirmar2fa()">Confirmar e ativar</button>
-      <button class="btn btn-ghost" type="button" onclick="cancelar2fa()">Cancelar</button>
+      <button class="btn btn-primary" type="button" data-acao="confirmar2fa">Confirmar e ativar</button>
+      <button class="btn btn-ghost" type="button" data-acao="cancelar2fa">Cancelar</button>
     </div>
   </div>
 
@@ -78,7 +78,7 @@
 
   <div id="alerta-senha"></div>
 
-  <form id="form-senha" onsubmit="return alterarSenha(event)">
+  <form id="form-senha">
     <div class="form-grid">
       <div class="field">
         <label for="current_password">Senha atual</label>
@@ -99,92 +99,7 @@
   </form>
 </div>
 
-<script>
-const CSRF = document.querySelector('meta[name="csrf-token"]').content;
-const cabecalhos = { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json', 'Content-Type': 'application/json' };
-
-function aviso(id, texto, tipo) {
-  document.getElementById(id).innerHTML =
-    '<div class="alert alert-' + (tipo || 'danger') + '">' + texto + '</div>';
-}
-
-async function ativar2fa() {
-  try {
-    const r = await fetch('/user/two-factor-authentication', { method: 'POST', headers: cabecalhos });
-    if (!r.ok) throw new Error();
-    await carregarQr();
-    document.getElementById('acoes-2fa').style.display = 'none';
-    document.getElementById('setup-2fa').style.display = 'block';
-  } catch (e) {
-    aviso('alerta-2fa', 'Não foi possível iniciar a ativação. Tente novamente.');
-  }
-}
-
-async function carregarQr() {
-  const qr = await (await fetch('/user/two-factor-qr-code', { headers: { 'Accept': 'application/json' } })).json();
-  document.getElementById('qr-2fa').innerHTML = qr.svg;
-  const chave = await (await fetch('/user/two-factor-secret-key', { headers: { 'Accept': 'application/json' } })).json();
-  document.getElementById('chave-2fa').textContent = chave.secretKey;
-}
-
-async function confirmar2fa() {
-  const code = document.getElementById('codigo-2fa').value.trim();
-  if (!/^[0-9]{6}$/.test(code)) { aviso('alerta-2fa', 'Digite o código de 6 dígitos do aplicativo.'); return; }
-  const r = await fetch('/user/confirmed-two-factor-authentication', {
-    method: 'POST', headers: cabecalhos, body: JSON.stringify({ code })
-  });
-  if (r.ok) {
-    location.reload();
-  } else {
-    aviso('alerta-2fa', 'Código inválido. Verifique o horário do celular e tente o código atual do app.');
-  }
-}
-
-async function cancelar2fa() {
-  await fetch('/user/two-factor-authentication', { method: 'DELETE', headers: cabecalhos });
-  location.reload();
-}
-
-async function desativar2fa() {
-  if (!confirm('Desativar a verificação em duas etapas desta conta?')) return;
-  await fetch('/user/two-factor-authentication', { method: 'DELETE', headers: cabecalhos });
-  location.reload();
-}
-
-async function verCodigos() {
-  const codigos = await (await fetch('/user/two-factor-recovery-codes', { headers: { 'Accept': 'application/json' } })).json();
-  document.getElementById('lista-codigos').innerHTML = codigos.map(c => '<li>' + c + '</li>').join('');
-  document.getElementById('recuperacao-2fa').style.display = 'block';
-}
-
-async function alterarSenha(ev) {
-  ev.preventDefault();
-  const r = await fetch('/user/password', {
-    method: 'PUT', headers: cabecalhos,
-    body: JSON.stringify({
-      current_password: document.getElementById('current_password').value,
-      password: document.getElementById('password').value,
-      password_confirmation: document.getElementById('password_confirmation').value,
-    })
-  });
-  if (r.ok) {
-    aviso('alerta-senha', 'Senha alterada com sucesso.', 'success');
-    document.getElementById('form-senha').reset();
-  } else {
-    let msg = 'Não foi possível alterar a senha. Verifique os dados.';
-    try {
-      const j = await r.json();
-      if (j.errors) msg = Object.values(j.errors).flat().join('<br>');
-    } catch (e) {}
-    aviso('alerta-senha', msg);
-  }
-  return false;
-}
-
-// se a configuração estava pendente, já carrega o QR ao abrir a página
-@if($twoFactorPendente)
-carregarQr();
-@endif
-</script>
+<div id="dados-seguranca" data-pendente="{{ $twoFactorPendente ? '1' : '0' }}" hidden></div>
+<script src="/js/seguranca.js"></script>
 
 @endsection

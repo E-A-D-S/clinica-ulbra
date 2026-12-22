@@ -21,7 +21,7 @@ class SecurityHeaders
         $response->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
 
         // anti-clickjacking e sniffing
-        $response->header('X-Frame-Options', 'SAMEORIGIN');
+        $response->header('X-Frame-Options', 'DENY');
         $response->header('X-Content-Type-Options', 'nosniff');
         $response->header('Referrer-Policy', 'strict-origin-when-cross-origin');
 
@@ -34,13 +34,17 @@ class SecurityHeaders
         }
 
         // Content-Security-Policy.
-        // Observacao: mantemos 'unsafe-inline'/'unsafe-eval' porque (a) o app usa
-        // scripts/estilos inline e (b) o VLibras (widget de Libras) e uma aplicacao
-        // Unity/WASM que precisa deles. Ainda assim o CSP trava o que mais importa:
-        // origem de scripts (so 'self' + vlibras), object/embed, enquadramento (clickjacking),
-        // base-uri e destino de formularios.
-        // Origens do VLibras: o plugin do governo carrega o widget real do jsDelivr.
+        // SCRIPTS: sem 'unsafe-inline'. Nenhuma pagina tem script dentro dela nem
+        // onclick=/onsubmit= (tudo em /js/*.js), entao um <script> injetado nao roda.
+        // Sobra 'unsafe-eval' so por causa do VLibras (tradutor de Libras do governo): ele
+        // e uma aplicacao Unity/WebAssembly. Isso NAO pode ser provado daqui (a rede da
+        // nuvem nao alcanca vlibras.gov.br); por isso 'unsafe-eval' fica, e o plugin
+        // continua precisando das origens abaixo. Valvula de emergencia, sem mexer no codigo:
+        // CSP_SCRIPTS_INLINE=true devolve 'unsafe-inline' se o VLibras quebrar em producao.
+        // ESTILOS: 'unsafe-inline' fica (atributos style="" nas telas e estilos que o VLibras injeta).
+        // O resto trava o que mais importa: object/embed, enquadramento, base-uri e destino de formularios.
         $vlibras = 'https://vlibras.gov.br https://cdn.jsdelivr.net';
+        $inlineScripts = config('seguranca.csp_scripts_inline') ? "'unsafe-inline' " : '';
         $csp = implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
@@ -50,7 +54,7 @@ class SecurityHeaders
             "img-src 'self' data: {$vlibras}",
             "font-src 'self' data: {$vlibras}",
             "style-src 'self' 'unsafe-inline' {$vlibras}",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$vlibras}",
+            "script-src 'self' {$inlineScripts}'unsafe-eval' {$vlibras}",
             "connect-src 'self' {$vlibras}",
             "worker-src 'self' blob:",
             "child-src 'self' blob: {$vlibras}",
