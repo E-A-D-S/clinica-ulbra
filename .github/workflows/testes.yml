@@ -31,7 +31,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
@@ -64,7 +64,7 @@ jobs:
     name: Imagem Docker + PostgreSQL
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Montar a imagem completa
         run: docker build -t clinica-ci .
@@ -97,6 +97,10 @@ jobs:
           docker logs app 2>&1 | tail -40
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login)" = "200"
+          # endereco com versao: o Apache entrega o arquivo e manda guardar; 404 nao pode ser guardado
+          versao="$(curl -s http://localhost:8080/login | grep -o '/v-[0-9a-f]\{10\}' | head -1)"
+          curl -sfI "http://localhost:8080${versao}/css/clinica.css" | grep -qi '^cache-control:.*immutable'
+          if curl -sI "http://localhost:8080${versao}/css/nao-existe.css" | grep -qi '^cache-control:.*immutable'; then echo "404 guardado"; exit 1; fi
           # o PHP nao pode anunciar a versao e o Apache tambem nao
           # (com "if": uma linha comecada por "!" nunca derruba o job, mesmo com set -e)
           cabecalhos="$(curl -sI http://localhost:8080/login)"

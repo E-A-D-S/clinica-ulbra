@@ -4,6 +4,17 @@ Sistema web para cadastro e gestão de pacientes, feito como Trabalho de Conclus
 
 > Projeto de portfólio, nascido de um TCC. Não é o site oficial da clínica. Todos os dados da demonstração são **fictícios**, e o cadastro público do site publicado confere os campos, mas **não guarda nem envia nada** (`GUARDAR_CADASTRO`, desligado por padrão).
 
+## Visual
+A rolagem do início é a tarde da clínica: a luz atravessa uma sala das 13h às 22h, o horário real de atendimento. As telas internas usam as mesmas cores e letras, sem movimento. As imagens da sala são **ilustração 3D**, não fotos da clínica. O cadastro, o contrato, os termos e os PDFs continuam com o mesmo conteúdo.
+
+Antes e depois (dados fictícios):
+
+![Início, antes e depois](docs/antes-depois/inicio.webp)
+![Cadastro, antes e depois](docs/antes-depois/cadastro.webp)
+![Entrar, antes e depois](docs/antes-depois/entrar.webp)
+![Painel, antes e depois](docs/antes-depois/painel.webp)
+![Ficha, antes e depois](docs/antes-depois/ficha.webp)
+
 ## Funcionalidades
 - Cadastro de paciente por formulário.
 - Entrada com e-mail e senha ou com o Google, com verificação em duas etapas (2FA) opcional.
@@ -37,6 +48,8 @@ php artisan serve
 
 Abra http://127.0.0.1:8000.
 
+CSS, JavaScript, imagens e fontes saem com a versão no endereço (`/v-<versão>/css/...`) e podem ficar guardados no navegador por um ano: no Apache quem faz isso é o `public/.htaccess`; no `php artisan serve`, o `server.php`. A versão é o resumo do conteúdo dos arquivos (`App\Support\Ativos`); depois de `php artisan config:cache`, rode de novo se mudar algum deles.
+
 As credenciais de demonstração aparecem na própria tela de login.
 
 ## Testes
@@ -44,7 +57,7 @@ As credenciais de demonstração aparecem na própria tela de login.
 php artisan test      # testes automáticos (SQLite)
 composer audit        # avisos de segurança nas dependências (deve vir vazio)
 ```
-A cada push e pull request o GitHub Actions roda os testes em SQLite e em PostgreSQL 16, o `composer audit` e monta a imagem Docker com PostgreSQL exigindo 200 em `/up` e `/login` (`.github/workflows/testes.yml`).
+A cada push e pull request o GitHub Actions roda os testes em SQLite e em PostgreSQL 16, o `composer audit` e monta a imagem Docker com PostgreSQL exigindo 200 em `/up` e `/login` (`.github/workflows/testes.yml`). Toda segunda-feira o `composer audit` roda de novo mesmo sem push (`auditoria-semanal.yml`), e o Dependabot propõe atualizações (`.github/dependabot.yml`).
 Para rodar em PostgreSQL local: `DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=clinica_teste DB_USERNAME=postgres php artisan test`.
 
 ## Segurança
@@ -54,9 +67,10 @@ Cuidados aplicados no projeto:
 - Login, "esqueci a senha" e "redefinir senha" respondem igual e no mesmo tempo (espera mínima) exista a conta ou não, com limite por IP e por e-mail. O IP vem só de intermediários conhecidos (rede privada e Cloudflare); o host aceito é o do `APP_URL`.
 - Papel só para conta com e-mail verificado. Quem prova o e-mail (entrando pelo Google ou concluindo o "esqueci a senha") assume a conta antiga. Trocar a senha encerra as outras sessões.
 - Conta de demonstração somente leitura e isolada dos dados reais; quem é da equipe nunca vê dado fictício.
-- Cabeçalhos de segurança e CSP sem `unsafe-inline` nos scripts. O VLibras (tradutor de Libras) só é carregado nas páginas públicas, porque ele envia para fora o texto clicado; nas telas internas (fichas, equipe, auditoria) ele não existe e o CSP não libera nada dele. Fichas e PDFs não ficam guardados no navegador.
+- Cabeçalhos de segurança e CSP sem `unsafe-inline` nos scripts. O VLibras (tradutor de Libras) só é carregado no início, no cadastro e na política de privacidade, porque ele envia para fora o texto clicado; nas telas de senha e de código e nas telas internas (fichas, equipe, auditoria) ele não existe e o CSP não libera nada dele. Fichas e PDFs não ficam guardados no navegador.
 - Abrir prontuário, editar e imprimir ficam na trilha de auditoria.
-- Sessão no banco e cookie seguro em produção; e-mail em modo log na demonstração.
+- Sessão no banco, cifrada, e cookie seguro em produção; e-mail em modo log na demonstração. Num envio recusado do cadastro, CPF, RG e motivo da consulta não voltam (nem passam pela sessão).
+- Os e-mails dos donos ficam na variável `CLINICA_DONOS`, não no código.
 - O cadastro e os PDFs (contrato, termo de consentimento e termo de compromisso) são o padrão da clínica: testes travam o conteúdo.
 
 ## Deploy (Render + Neon, gratuito)
@@ -64,6 +78,16 @@ Já vem pronto pra publicar:
 - **Render** (Docker, plano free) roda a aplicação. Veja `Dockerfile` e `render.yaml`.
 - **Neon** (PostgreSQL free) guarda os dados, informado via `DATABASE_URL`.
 - No Render, defina `APP_KEY` (gere com `php artisan key:generate --show`), `DATABASE_URL` (do Neon) e `APP_URL` (o endereço https do site; só esse host é aceito). Mantenha a mesma `APP_KEY` de antes: trocá-la invalida os segredos de 2FA. Depois do primeiro deploy, abra uma ficha e confira na trilha de auditoria que o IP gravado é o seu (prova que o IP real chega ao sistema); se aparecer um IP de rede interna, defina `TRUSTED_PROXIES`.
+- Defina também `CLINICA_DONOS` com os e-mails dos donos, separados por vírgula. A variável só acrescenta: quem já está no banco como dono continua sendo, com ou sem ela. Num banco novo, sem ela não existe dono.
+- Confira cada e-mail letra por letra: um errado dá acesso total a outra pessoa. Para retirar um dono (depois de tirá-lo da variável): `php artisan donos:listar` e `php artisan donos:retirar <e-mail>` (`--force` sem terminal interativo). O plano gratuito do Render não tem terminal: rode no seu computador apontando `DATABASE_URL` para o banco.
 
 ## Créditos
 Trabalho de Conclusão de Curso. Uso educacional.
+
+| Peça | Origem | Licença |
+|---|---|---|
+| Poltronas das ilustrações | `SheenChair`, Wayfair LLC (Eric Chadwick, 2020), [glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) | CC0 1.0 (cor e tecido trocados) |
+| Sala, planta, móveis e texturas | feitos para este projeto (Blender) | do projeto |
+| Fonte Gabriela | Eduardo Tunni, Google Fonts | OFL 1.1 (`public/fontes/gabriela-OFL.txt`) |
+| Fonte Atkinson Hyperlegible Next | Braille Institute, Google Fonts | OFL 1.1 (`public/fontes/atkinsonhyperlegiblenext-OFL.txt`) |
+| Logotipo | ULBRA | da universidade |

@@ -35,7 +35,8 @@ class SecurityHeaders
 
         // Fichas, PDFs e telas de quem esta logado: o navegador e os intermediarios nao guardam copia
         // (dado de saude). Vale tambem para erros e redirecionamentos dessas areas.
-        if ($request->user() || $request->is('paciente', 'paciente/*', 'seguranca')) {
+        // so pergunta quem e o usuario quando ha sessao: na manutencao nao ha, e a 503 nao pode tocar no banco
+        if ($this->podeEstarLogado($request) || $request->is('paciente', 'paciente/*', 'seguranca')) {
             $response->headers->set('Cache-Control', 'no-store, private, max-age=0');
             $response->headers->set('Pragma', 'no-cache');
         }
@@ -55,8 +56,6 @@ class SecurityHeaders
         $inlineScripts = config('seguranca.csp_scripts_inline') ? "'unsafe-inline' " : '';
         $vl = 'https://vlibras.gov.br';
         $cdn = 'https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/';
-        // as paginas de erro antigas pedem o Bootstrap (com hash de integridade) neste arquivo
-        $bootstrapErro = 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css';
         $apis = 'https://traducao2.vlibras.gov.br https://dicionario2.vlibras.gov.br https://repositorio.vlibras.gov.br';
 
         $diretivas = [
@@ -67,7 +66,7 @@ class SecurityHeaders
             "form-action 'self'",
             "img-src 'self' data:".($usaVlibras ? " {$vl} {$cdn}" : ''),
             "font-src 'self' data:".($usaVlibras ? " {$vl} {$cdn}" : ''),
-            "style-src 'self' 'unsafe-inline' {$bootstrapErro}".($usaVlibras ? " {$vl} {$cdn}" : ''),
+            "style-src 'self' 'unsafe-inline'".($usaVlibras ? " {$vl} {$cdn}" : ''),
             "script-src 'self' {$inlineScripts}".($usaVlibras ? "'unsafe-eval' {$vl} {$cdn}" : ''),
             "connect-src 'self'".($usaVlibras ? " {$vl} {$cdn} {$apis}" : ''),
             "worker-src 'self' blob:",
@@ -78,5 +77,19 @@ class SecurityHeaders
         $response->header('Content-Security-Policy', $csp);
 
         return $response;
+    }
+
+    // Ha alguem logado? Se nem der para saber (a tabela de contas falhou no meio do pedido),
+    // responde que sim: a resposta sai sem copia guardada e, principalmente, com os cabecalhos.
+    private function podeEstarLogado(Request $request): bool
+    {
+        if (! $request->hasSession()) {
+            return false;
+        }
+        try {
+            return $request->user() !== null;
+        } catch (\Throwable) {
+            return true;
+        }
     }
 }

@@ -1,0 +1,287 @@
+/* Início: a sala da clínica das 13h às 22h. Sem JS ou com "reduzir movimento", tudo vira página parada e completa. */
+.inicio{background:#101829}
+/* a faixa ocupa o começo da página e a sala passa por baixo dela: a cena continua com a tela inteira e a régua não sai do lugar */
+.inicio .topo{height:0;margin-bottom:calc(-1*var(--alto-faixa));background:transparent;color:#040A18;transition:color var(--calmo)}
+.inicio .topo-dentro{position:relative;transition:background-color var(--calmo)}
+.inicio .topo-dentro::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(16,24,41,.34),rgba(16,24,41,.2) 60%,rgba(16,24,41,0));opacity:0;transition:opacity var(--calmo);pointer-events:none}
+.inicio[data-ceu="noite"]:not([data-topo-cheio]) .topo-dentro::before{opacity:1}
+.inicio[data-marca-clara] .topo-dentro::before{inset:0 0 -34px;background:linear-gradient(rgba(16,24,41,.62),rgba(16,24,41,.5) 46%,rgba(16,24,41,.2) 76%,rgba(16,24,41,0))}
+.inicio .marca img{filter:none;transition:filter var(--calmo)}
+.inicio[data-ceu="noite"] .topo{color:#fff}
+.inicio .marca{color:#040A18;transition:color var(--calmo)}
+.inicio[data-ceu="cal"] .marca{color:inherit}
+.inicio[data-marca-clara] .marca{color:#fff}
+.inicio[data-marca-clara] .marca img{filter:invert(1)}
+.inicio[data-topo-cheio] .topo-dentro{background:#EADFCD}
+.inicio[data-ceu="noite"][data-topo-cheio] .topo-dentro{background:#101829}
+.inicio[data-ceu="cal"] .topo{color:var(--letra)}
+.inicio[data-ceu="cal"] .topo-dentro{background:var(--parede)}
+:root[data-theme="dark"] .inicio[data-ceu="cal"] .marca img{filter:invert(1)}
+.topo-passo{visibility:hidden;opacity:0;transition:opacity var(--calmo),visibility var(--calmo)}
+.inicio[data-passo-topo] .topo-passo{visibility:visible;opacity:1}
+.recebido{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:calc(84px + var(--alto-faixa));width:min(680px,calc(100% - 32px));box-shadow:0 14px 40px -12px rgba(16,24,41,.6)}
+
+.sala img,.sala-viva{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.sala-viva,.sala-nitida{display:none}
+.legenda{position:absolute;right:12px;bottom:10px;z-index:3;margin:0;font:400 1rem/1.4 var(--texto);color:#F1E9DA;background:rgba(16,24,41,.8);padding:2px 9px;border-radius:5px}
+.fim .legenda{right:64px}   /* o canto é do botão do VLibras */
+[data-tarde="viva"] .legenda-parada{display:none}
+.miuda{font-size:1.0625rem}
+
+/* ---- a letra pintada na parede ---- */
+.cena{color:#1B3059}
+.cena-3{color:#0F1D3B}
+.cena.clara{color:#FBF1DF}
+.inicio h1{font-size:clamp(3.5rem,7.05vw,8.6rem);line-height:.98;letter-spacing:-.022em}
+.fala{font-family:var(--titulo);font-size:clamp(2.2rem,1rem + 3.5vw,4.6rem);line-height:1.06;letter-spacing:-.016em;text-wrap:balance}
+.cena-pe{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-top:clamp(18px,3.4vh,40px)}
+.cena-pe p{font-size:clamp(1.25rem,1rem + .75vw,1.75rem);line-height:1.3;max-width:26ch}
+
+/* ---- versão parada (base): três fotos da tarde, uma embaixo da outra, com os mesmos textos ---- */
+.tarde{position:relative}
+.palco{position:relative;overflow:hidden}
+.cena{position:relative;z-index:2;padding:0 var(--margem)}
+.cena-1{padding-top:calc(clamp(104px,18.5vh,220px) + var(--alto-faixa));min-height:100vh}
+html:not([data-tarde]) .tarde .sala img{height:100vh}
+html:not([data-tarde]) .cena:not(.cena-1){min-height:100vh;padding-top:clamp(84px,14vh,160px);background:#caa88c url("../img/tarde/pc-alta/0300.webp") 50% 62%/cover}
+html:not([data-tarde]) .cena.cena-3{background-image:url("../img/tarde/pc-alta/0510.webp")}
+html:not([data-tarde]) .cena.cena-4{background:#1a1a24 url("../img/tarde/pc-alta/1000.webp") 60% 62%/cover}
+.cena-4 .miuda{margin:14px 0 26px}
+.cena-2 .fala,.cena-3 .fala,.cena-4 .fala{max-width:20.6em}
+html:not([data-tarde]) .cena-4 .fala{max-width:9em}
+.horas{display:none}
+html:not([data-tarde]) .tarde .legenda{bottom:10px}
+html:not([data-tarde]) .cena-1 .legenda-parada{top:calc(100vh - 42px);bottom:auto}
+
+/* ---- versão viva ---- */
+[data-tarde="viva"] .tarde{height:520vh}
+[data-tarde="viva"] .palco{position:sticky;top:0;display:block;height:100vh;height:100lvh;min-height:0;background:#cdbfa9}
+[data-tarde="viva"] .sala-viva{display:block;visibility:hidden}
+[data-tarde="viva"] .sala-viva[data-pronta]{visibility:visible}
+/* o sol acende a parede: a sala na sombra fica por cima e sai em diagonal, no ângulo do sol. A máscara não muda, só anda (camada por fora vai, a de dentro volta): nada é redesenhado */
+.sombra{display:none}
+/* --ang: inclinação da frente de luz. --meia: metade da camada de fora; --ini: onde a sombra é cheia, medido do meio dela; --ida: quanto anda até sair da tela inteira */
+[data-sol] .sombra{display:block;position:absolute;z-index:1;inset:0 0 auto;height:100%;overflow:hidden;pointer-events:none;--curva:cubic-bezier(.42,.08,.42,1);--ang:62deg;--meia:calc(111vw + 54vh);--ini:calc(62vw + 24vh);--ida:calc(141vw + 54vh)}
+.sombra-dentro{position:absolute;left:calc(70vw - var(--meia));top:0;width:calc(2*var(--meia));height:100%;background:#8d8a88;--mascara:linear-gradient(var(--ang),transparent calc(50% - var(--ini) - 36vw),#000 calc(50% - var(--ini)));-webkit-mask-image:var(--mascara);mask-image:var(--mascara);will-change:transform}
+.sombra picture{position:absolute;left:calc(var(--meia) - 70vw);top:0;width:100vw;height:100%;overflow:hidden;will-change:transform}
+.sombra img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+[data-sol="nasce"] .sombra-dentro{animation:sol-vai 1.9s .15s var(--curva) both}
+[data-sol="nasce"] .sombra picture{animation:sol-volta 1.9s .15s var(--curva) both}
+[data-sol="fim"] .sombra{opacity:0;transition:opacity .16s linear}
+@keyframes sol-vai{to{transform:translate3d(var(--ida),0,0)}}
+@keyframes sol-volta{to{transform:translate3d(calc(-1*var(--ida)),0,0)}}
+[data-tarde="viva"] .sala-nitida{display:block;position:absolute;inset:0 0 auto;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .24s linear;pointer-events:none}
+[data-tarde="viva"] .cena{position:absolute;inset:0;background:none;padding:0;min-height:0;transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
+[data-tarde="viva"] .cena:not(.cena-1){opacity:0}
+[data-tarde="viva"] .cena[data-dentro] a{pointer-events:auto}
+[data-tarde="viva"] .cena-dentro{position:absolute;left:var(--margem);right:var(--margem);top:clamp(104px,18.5vh,220px)}
+[data-tarde="viva"] .cena-1{padding:0}
+[data-tarde="viva"] .cena-1 .cena-dentro{margin-top:var(--alto-faixa)}
+[data-tarde="viva"] .cena-2 .cena-dentro{right:auto;width:auto}
+[data-tarde="viva"] .cena-2 .fala{font-size:clamp(2rem,4.3vw,5rem);max-width:20.6em;text-wrap:wrap}
+[data-tarde="viva"] .cena-3 .cena-dentro{left:auto;right:var(--margem);width:46vw}
+[data-tarde="viva"] .cena-4 .cena-dentro{right:auto;width:44vw;top:clamp(100px,17vh,200px)}
+[data-tarde="viva"] .cena-4::before{content:"";position:absolute;inset:-16% 40% 34% -34%;background:radial-gradient(closest-side,rgba(20,14,20,.8) 30%,rgba(20,14,20,.52) 66%,rgba(20,14,20,0));z-index:-1}
+
+[data-tarde="viva"] .horas{position:absolute;z-index:4;left:var(--margem);bottom:calc(22px + 100lvh - 100svh);display:grid;grid-template-columns:auto repeat(4,64px);align-items:center;padding:0 6px 0 18px;border-radius:12px;background:rgba(16,24,41,.86);color:#F1E9DA;font-variant-numeric:tabular-nums}
+.horas a{display:flex;align-items:center;justify-content:center;min-height:52px;color:#C9D0DE;text-decoration:none;font-weight:600}
+.horas a:hover{color:#fff;text-decoration:underline}
+.horas a[aria-current]{color:#fff}
+.horas :focus-visible{outline-offset:-5px;box-shadow:none!important}
+.horas-agora{min-width:4.6ch;font:400 1.5rem/1 var(--titulo);margin-right:12px}
+.horas-fio{position:absolute;left:calc(18px + 4.6ch*1.4 + 40px);right:38px;bottom:9px;height:2px;background:rgba(241,233,218,.28);overflow:hidden}
+.horas-fio i{position:absolute;inset:0;background:#F1E9DA;transform:scaleX(0);transform-origin:0 50%}
+
+/* ---- como começa: a luz da janela passa e acende cada passo ---- */
+.passos{position:relative;background:#101829;color:#F1E9DA;padding:clamp(72px,14vh,150px) var(--margem) clamp(20px,4vh,40px);overflow:clip}
+.passos ol{position:relative;z-index:1;display:grid;gap:clamp(56px,13vh,130px);counter-reset:p}
+.passos li{counter-increment:p;display:grid;grid-template-columns:minmax(70px,8.4vw) minmax(0,1fr);column-gap:24px;align-items:start;color:#BEC7DA;transition:color .5s cubic-bezier(.2,.7,.2,1)}
+.passos li::before{content:counter(p);font:400 clamp(3rem,1.6rem + 4.6vw,6.4rem)/.9 var(--titulo)}
+.passos h3{font-size:clamp(2.3rem,1rem + 4.6vw,6rem);line-height:.98;letter-spacing:-.02em}
+.passos li p{grid-column:2;font-size:1.4375rem;line-height:1.4;padding-top:.6em;max-width:34ch}
+.passos li[data-aceso],html:not([data-tarde]) .passos li{color:#FFF3DC}
+.luz{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1600/1000;z-index:0;mix-blend-mode:screen;will-change:transform;display:none}
+[data-tarde="viva"] .luz{display:block}
+
+/* ---- a janela abre ---- */
+.janela{background:#101829;color:#1B3059}
+.janela-palco{position:relative;min-height:100vh;overflow:hidden}
+.janela-vista{position:absolute;inset:0;background:#C9BCA8}
+.janela-vista img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 62%}
+.janela-texto{position:relative;padding:clamp(104px,16vh,190px) var(--margem) 0;max-width:min(60rem,56vw)}
+.janela-texto h2{font-size:clamp(3.2rem,1.2rem + 5.2vw,6.6rem);line-height:.96;letter-spacing:-.022em}
+.janela-texto p{font-size:clamp(1.25rem,1rem + .8vw,1.75rem);line-height:1.35;margin-top:18px;max-width:32ch}
+.dia-viva{display:none}
+[data-tarde="viva"] .dia-viva{display:block;position:absolute;inset:0;width:100%;height:100%;visibility:hidden;transition:opacity .24s linear}
+[data-tarde="viva"] .dia-viva[data-pronta]{visibility:visible}
+.dia-viva[data-chegou]{opacity:0}
+.esquadria{display:none}
+[data-tarde="viva"] .janela{height:290vh}
+[data-tarde="viva"] .janela-palco{position:sticky;top:0;height:100vh;height:100lvh;min-height:0}
+[data-tarde="viva"] .janela-vista{clip-path:inset(13vh 32vw 25vh);will-change:clip-path}
+[data-tarde="viva"] .esquadria{display:block}
+.esquadria i,.esquadria b{position:absolute;left:0;top:0;background:#101829;will-change:transform;transform-origin:0 0}
+.esquadria i{width:14px;height:100%}.esquadria b{height:12px;width:100%}
+[data-tarde="viva"] .janela-texto{opacity:0;transform-origin:0 0;will-change:opacity,transform}
+
+/* ---- o muro: cal em cima, barra embaixo ---- */
+.muro{position:relative;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;background:linear-gradient(var(--parede),var(--parede))}
+.fala-media{font-family:var(--titulo);font-size:clamp(1.8rem,1.1rem + 2.1vw,3.3rem);line-height:1.14;letter-spacing:-.012em;text-wrap:pretty}
+.fala-media strong{font-weight:400;text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.16em}
+.fala-lado{font-size:1.25rem;line-height:1.5}
+.muro-cal{grid-column:1/-1;display:grid;grid-template-columns:subgrid;padding:clamp(80px,15vh,160px) var(--margem) clamp(90px,16vh,170px);color:var(--letra)}
+.muro-cal .fala-media{grid-column:1/8}
+.muro-cal .fala-lado{grid-column:1/6;margin-top:28px;color:var(--letra-2)}
+.muro-barra{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:22px;background:var(--faixa);color:var(--sobre-faixa);padding:clamp(80px,15vh,160px) var(--margem) clamp(100px,18vh,190px)}
+.muro-barra h2{grid-column:1/8;font-size:clamp(3.2rem,1.4rem + 6.4vw,8rem);line-height:.96}
+.muro-barra .fala-media{grid-column:1/8;padding-right:28px}
+.muro-barra .fala-lado{grid-column:1/7;color:var(--sobre-faixa-2)}
+.muro-barra{position:relative}
+/* a linha da barra na imagem cai exatamente em cima da linha da página */
+.muro-trilho{background:var(--faixa)}
+[data-tarde="viva"] .muro-trilho::after{content:"";display:block;height:var(--pino,0px)}   /* tempo parado: precisa ser conteúdo, porque o sticky não anda dentro do padding */
+[data-tarde="viva"] .muro{position:sticky}
+.vistas{--w:min(38vw,560px,80vh - 74px);position:absolute;z-index:2;right:var(--margem);top:0;width:var(--w);translate:0 -36.7%;margin:0}
+.vistas-recorte{position:relative;aspect-ratio:4/5;clip-path:inset(0 0 0 0);transition:clip-path .7s cubic-bezier(.5,0,.12,1)}
+.vistas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.07);transform-origin:50% 36.7%;transition:opacity 0s .5s,transform 0s .5s}   /* a que sai espera por baixo, inteira, até a nova cobrir */
+.vistas[data-vista="1"] img:nth-child(1),.vistas[data-vista="2"] img:nth-child(2),.vistas[data-vista="3"] img:nth-child(3){z-index:1;opacity:1;transform:none;transition:opacity .45s linear,transform .9s cubic-bezier(.2,.6,.1,1)}
+/* o recorte muda com o assunto, sempre reto e com a mesma linha da parede: em pé para a mesa, baixo para a cadeira pequena, deitado para a roda */
+.vistas[data-vista="2"] .vistas-recorte{clip-path:inset(17% 0 0 0)}
+.vistas[data-vista="3"] .vistas-recorte{clip-path:inset(13% 0 21% 0)}
+.vistas .legenda{transition:transform .7s cubic-bezier(.5,0,.12,1)}
+.vistas[data-vista="3"] .legenda{transform:translateY(calc(var(--w)*-1.25*.21))}
+
+@media (min-width:761px){
+  [data-tarde="viva"] .muro-cal{padding-bottom:clamp(60px,11vh,120px)}
+  [data-tarde="viva"] .muro-barra{padding-top:clamp(52px,9vh,110px)}
+}
+
+/* tela larga e baixa: figura, letra e vão da parede menores, para as três vistas poderem parar com cada frase inteira abaixo da barra (js/inicio.js, paraOnde) */
+@media (min-width:761px) and (max-height:799px){
+  .vistas{--w:min(38vw,560px,72vh - 74px)}
+  [data-tarde="viva"] .muro-cal{padding-bottom:3vh}
+  [data-tarde="viva"] .muro-cal .fala-media{font-size:min(3.3rem,1.1rem + 2.1vw,5.6vh)}
+  [data-tarde="viva"] .muro-cal .fala-lado{margin-top:14px}
+}
+/* celular deitado: a frase grande já tem de ter saído quando a parede para, e a pequena ficar inteira */
+@media (min-width:761px) and (max-height:520px){
+  [data-tarde="viva"] .muro-cal{padding-bottom:56px}
+  [data-tarde="viva"] .muro-cal .fala-media{font-size:1.8rem}
+  .vistas{--w:min(38vw,80vh - 74px)}
+}
+
+/* ---- fim ---- */
+.fim{position:relative;min-height:100vh;display:grid;align-content:start;overflow:hidden;color:#0A1530;background:#caa27d}
+.fim-dentro{position:relative;z-index:2;padding:max(166px,17.5vh) var(--margem) 60px;display:grid;justify-items:start;gap:0}
+.fim h2{font:700 1.375rem/1.35 var(--texto);letter-spacing:0}
+.fim p{margin:0}
+.zap{display:block;font-family:var(--titulo);font-size:clamp(3rem,1.2rem + 7vw,8.4rem);line-height:1;letter-spacing:-.02em;white-space:nowrap;color:inherit;text-decoration-thickness:.035em;text-underline-offset:.12em}
+.fim .zap-rotulo{display:block;font-size:1.25rem}
+.zap-rotulo small{font-size:1.125rem}
+.fim .botao{margin-top:28px}
+/* a pessoa acende o abajur: a mesma cena às 22h entra por cima, sem mexer no tema */
+.fim,.fim-dentro{transition:color .16s linear .3s}   /* a letra troca de cor de uma vez, quando a parede já está no meio do caminho */
+.sala-noite{opacity:0;transition:opacity .9s cubic-bezier(.3,.1,.3,1)}
+.fim[data-aceso] .sala-noite{opacity:1}
+.fim[data-aceso]{color:#F9F0DF}
+.fim-dentro::before{content:"";position:absolute;z-index:-1;left:-24%;top:-12%;width:112%;height:80%;background:radial-gradient(closest-side,rgba(20,14,20,.6) 40%,rgba(20,14,20,.46) 74%,rgba(20,14,20,0));opacity:0;transition:opacity .9s linear;pointer-events:none}
+.fim[data-aceso] .fim-dentro::before{opacity:1}
+.abajur{position:absolute;z-index:3;left:0;top:0;padding:var(--cupula,120px) 0 0;border:0;background:none;color:#F1E9DA;font:600 1.0625rem/1.2 var(--texto);cursor:pointer}
+.abajur[hidden]{display:none}
+.abajur span{display:flex;align-items:center;min-height:48px;padding:0 18px;border-radius:10px;background:rgba(16,24,41,.88)}
+.abajur:hover span{background:#101829;text-decoration:underline;text-underline-offset:.2em}
+.fim .miuda{margin-top:16px}
+.inicio .pe{position:relative}
+/* saindo para o cadastro: só a camada que viaja fica visível */
+[data-saindo="tarde"] .palco{background:var(--parede)}
+[data-saindo="tarde"] .palco>.sala,[data-saindo="tarde"] .sala-nitida,[data-saindo="tarde"] .sombra{display:none!important}
+
+@media (max-width:760px){
+  .inicio h1{font-size:clamp(3.2rem,17.4vw,5.4rem);line-height:.93}
+  .cena-pe{display:block;margin-top:18px}
+  .cena-pe p{font-size:1.25rem;margin-bottom:18px;max-width:none}
+  .cena-pe .botao,.cena-4 .botao,.fim .botao{width:100%;padding-inline:14px}
+  .topo-entrar{transition:opacity var(--calmo)}
+  .inicio[data-passo-topo] .topo-entrar{display:none}
+  .inicio:not([data-passo-topo]) .topo-passo{display:none}
+  .sala img,.sombra img{object-position:50% 100%}
+  [data-sol] .sombra{--ang:80deg;--meia:calc(108vw + 18vh);--ini:calc(69vw + 9vh);--ida:calc(137vw + 18vh)}
+  [data-tarde="viva"] .tarde .sala img{height:calc(100svh - 82px)}
+  .fala,[data-tarde="viva"] .cena-2 .fala{font-size:clamp(2.1rem,10vw,3.4rem);text-wrap:balance}
+  .credito{flex-basis:100%}
+  [data-tarde="viva"] .tarde{height:400vh}
+  [data-tarde="viva"] .palco{background:#101829}
+  [data-tarde="viva"] .cena-dentro{top:88px}
+  [data-tarde="viva"] .cena-2 .cena-dentro,[data-tarde="viva"] .cena-3 .cena-dentro,[data-tarde="viva"] .cena-4 .cena-dentro{left:var(--margem);right:var(--margem);width:auto;max-width:none;top:96px}
+  [data-tarde="viva"] .cena-4::before{inset:-20% -30% 58% -30%;background:radial-gradient(closest-side,rgba(20,14,20,.55) 30%,rgba(20,14,20,.3) 66%,rgba(20,14,20,0))}
+  [data-tarde="viva"] .horas{left:0;right:0;bottom:0;height:calc(82px + 100lvh - 100svh);align-content:start;grid-template-columns:auto repeat(4,1fr);padding:4px 10px 0 var(--margem);border-radius:0;background:#101829}
+  .horas a{min-height:48px}
+  .horas-agora{font-size:1.3rem;margin-right:2px}
+  .horas-fio{left:calc(var(--margem) + 5.4rem);right:26px;bottom:auto;top:48px}
+  [data-tarde="viva"] .tarde .legenda{z-index:5;left:var(--margem);right:auto;bottom:calc(5px + 100lvh - 100svh);padding:0;background:none;color:#C9D0DE}
+  html:not([data-tarde]) .cena:not(.cena-1){background-image:url("../img/tarde/cel/015.webp");background-position:50% 100%}
+  html:not([data-tarde]) .cena.cena-3{background-image:url("../img/tarde/cel/025.webp")}
+  html:not([data-tarde]) .cena.cena-4{background-image:url("../img/tarde/cel/047.webp");background-position:50% 100%}
+  .passos li{grid-template-columns:2.6rem 1fr;column-gap:16px;align-items:start}
+  .passos li p{font-size:1.25rem;padding-top:10px}
+  .luz{width:200vw;left:-34vw}
+  [data-tarde="viva"] .janela{height:262vh}
+  .janela-texto{max-width:none;padding-top:104px}
+  .janela-vista img{object-position:50% 80%}
+  .muro{display:block}
+  .muro-cal,.muro-barra{display:block}
+  .muro-cal{padding-bottom:calc(72vw*1.25*.367 + 40px)}
+  .muro-barra{padding-top:calc(72vw*1.25*.633 + 44px)}
+  .muro-barra>*+*{margin-top:18px}.muro-barra .fala-media{padding-right:0}
+  .vistas{--w:min(72vw,80vh - 74px)}
+  .muro-barra>.vistas+*{margin-top:0}
+  .zap{font-size:clamp(1.7rem,10.1vw,5rem)}
+  .fim .botao{margin-top:22px}
+  .fim-dentro{justify-items:stretch}
+  .fim-dentro{padding-top:96px}
+}
+@media (min-width:761px) and (max-height:700px){.inicio h1{font-size:clamp(3rem,6.2vw,7rem)}}
+@media (max-width:760px) and (max-height:720px){
+  .inicio h1{font-size:14.4vw}
+  .fala,[data-tarde="viva"] .cena-2 .fala{font-size:8.6vw}
+  [data-tarde="viva"] .cena-dentro,[data-tarde="viva"] .cena-2 .cena-dentro,[data-tarde="viva"] .cena-3 .cena-dentro,[data-tarde="viva"] .cena-4 .cena-dentro{top:76px}
+  [data-tarde="viva"] .cena-1 .cena-dentro{top:66px}
+  .cena-pe{margin-top:10px}.cena-pe p{margin-bottom:10px;font-size:1.125rem}
+  [data-tarde="viva"] .cena .botao-grande{padding-inline:16px}
+  [data-tarde="viva"] .cena .botao-grande{min-height:56px;padding-block:12px}
+}
+
+@media (max-width:340px){.inicio h1{font-size:12.6vw}}
+
+/* ---- tela baixa: celular deitado ---- */
+@media (max-height:520px){
+  .inicio .topo-dentro{min-height:52px;padding-block:3px}
+  .inicio .marca img{width:28px}
+  .topo-passo{min-height:44px}
+  .tarde .sala img,.sombra img{object-position:50% 40%}
+  .inicio h1{font-size:min(6.9vw,15.5vh);line-height:1}
+  .cena-pe{margin-top:10px;gap:20px}
+  .cena-pe p{font-size:1.125rem;max-width:30ch}
+  [data-tarde="viva"] .cena .botao-grande{min-height:46px;padding:9px 20px;font-size:1.0625rem}
+  [data-tarde="viva"] .cena-dentro,[data-tarde="viva"] .cena-2 .cena-dentro,[data-tarde="viva"] .cena-3 .cena-dentro,[data-tarde="viva"] .cena-4 .cena-dentro{top:58px}
+  .fala,[data-tarde="viva"] .cena-2 .fala{font-size:min(4.1vw,9.6vh)}
+  [data-tarde="viva"] .cena-3 .cena-dentro{width:42vw}
+  [data-tarde="viva"] .cena-4 .cena-dentro{width:46vw}
+  .cena-4 .miuda{margin:4px 0 8px;font-size:1rem}
+  [data-tarde="viva"] .horas{bottom:calc(6px + 100lvh - 100svh);grid-template-columns:auto repeat(4,52px);padding-left:12px;border-radius:8px}
+  .horas a{min-height:44px}
+  .horas-agora{font-size:1.125rem}
+  .horas-fio{left:106px;right:26px;bottom:6px}
+  .tarde .legenda{bottom:calc(6px + 100lvh - 100svh)}
+  .passos{padding-top:72px}.passos ol{gap:44px}
+  .passos h3{font-size:min(5.4vw,13vh)}.passos li::before{font-size:min(6vw,15vh)}
+  .janela-texto{padding-top:56px;max-width:54vw}
+  .janela-texto h2{font-size:min(5.6vw,12vh)}
+  .janela-texto p{font-size:1.0625rem;margin-top:5px;max-width:46ch}
+  .janela-vista img{object-position:62% 40%}
+  .fim{min-height:540px}
+  .fim-dentro{padding-top:62px}
+  .zap{font-size:min(8vw,17vh)}
+  .fim .botao{margin-top:12px;min-height:46px;padding:9px 20px;font-size:1.0625rem}
+  .fim .miuda{margin-top:8px;max-width:13rem}
+}

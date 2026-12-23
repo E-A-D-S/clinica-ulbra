@@ -24,11 +24,16 @@ class DatabaseSeeder extends Seeder
         Rbac::sincronizar();
 
         // --- Donos autorizados (staff real) ---
-        foreach (Acesso::DONOS as $emailDono) {
+        // Os e-mails vem da variavel CLINICA_DONOS. Sem ela nada muda aqui: quem ja esta no banco
+        // como dono continua, e ninguem novo ganha acesso.
+        foreach (Acesso::donosConfigurados() as $emailDono) {
             AuthorizedUser::updateOrCreate(
                 ['email' => $emailDono],
                 ['role' => 'dono', 'active' => true, 'is_demo' => false]
             );
+        }
+        if (! AuthorizedUser::where('role', 'dono')->where('active', true)->where('is_demo', false)->exists()) {
+            Log::warning('Nenhum dono cadastrado: defina a variavel CLINICA_DONOS para liberar o primeiro acesso');
         }
 
         // garante que quem ja tem conta receba o papel na hora (sem precisar relogar apos o deploy)
@@ -80,14 +85,14 @@ class DatabaseSeeder extends Seeder
         // pacientes ficticios (nomes/cidades/enderecos claramente de EXEMPLO, nada que pareca real)
         $pacientes = [
             ['Fulano de Tal', 'Rua Exemplo', '00.000.001-0', '111.222.333-44', '1990-04-12', '(00) 90000-0001', 'Solteiro', 'Cidade Exemplo'],
-            ['Ciclana da Silva', 'Avenida Demonstracao', '00.000.002-0', '222.333.444-55', '1985-09-30', '(00) 90000-0002', 'Casada', 'Vila Modelo'],
-            ['Beltrano de Souza', 'Rua Ficticia', '00.000.003-0', '333.444.555-66', '1998-01-22', '(00) 90000-0003', 'Solteiro', 'Municipio Ficticio'],
-            ['Sicrano Teste', 'Travessa Modelo', '00.000.004-0', '444.555.666-77', '1979-11-05', '(00) 90000-0004', 'Divorciado', 'Cidade Demonstracao'],
+            ['Ciclana da Silva', 'Avenida Demonstração', '00.000.002-0', '222.333.444-55', '1985-09-30', '(00) 90000-0002', 'Casada', 'Vila Modelo'],
+            ['Beltrano de Souza', 'Rua Fictícia', '00.000.003-0', '333.444.555-66', '1998-01-22', '(00) 90000-0003', 'Solteiro', 'Município Fictício'],
+            ['Sicrano Teste', 'Travessa Modelo', '00.000.004-0', '444.555.666-77', '1979-11-05', '(00) 90000-0004', 'Divorciado', 'Cidade Demonstração'],
             ['Fulana Exemplo', 'Rua de Teste', '00.000.005-0', '555.666.777-88', '2001-06-18', '(00) 90000-0005', 'Solteira', 'Vila Teste'],
         ];
         $atendimentosDemo = [
-            ['sub' => 14, 'prof' => 'Estagiaria Exemplo', 'txt' => 'Sessao inicial (dados de demonstracao). Anotacoes ficticias apenas para ilustrar o sistema.'],
-            ['sub' => 7,  'prof' => 'Estagiaria Exemplo', 'txt' => 'Segunda sessao (dados de demonstracao). Conteudo ficticio, sem relacao com pessoas reais.'],
+            ['sub' => 14, 'prof' => 'Estagiária Exemplo', 'txt' => 'Sessão inicial (dados de demonstração). Anotações fictícias apenas para ilustrar o sistema.'],
+            ['sub' => 7,  'prof' => 'Estagiária Exemplo', 'txt' => 'Segunda sessão (dados de demonstração). Conteúdo fictício, sem relação com pessoas reais.'],
         ];
 
         foreach ($pacientes as $p) {
@@ -97,9 +102,9 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => $p[0], 'email' => strtolower(str_replace(' ', '.', $p[0])) . '@example.com', 'address' => $p[1], 'rg' => $p[2],
                     'birth_date' => $p[4], 'telephone' => $p[5], 'marital_status' => $p[6], 'city' => $p[7],
-                    'time_service' => 'Manha', 'consultation' => 'Consulta de rotina',
+                    'time_service' => 'Manhã', 'consultation' => 'Consulta de rotina',
                     'house_number' => '120', 'district' => 'Centro', 'Complement' => 'Apto 2',
-                    'name_father' => 'Responsavel Demo', 'address_father' => 'Rua Demo', 'city_father' => $p[7],
+                    'name_father' => 'Responsável Demo', 'address_father' => 'Rua Demo', 'city_father' => $p[7],
                     'is_demo' => true, // ficticio: visivel para a conta de demonstracao
                 ]
             );
@@ -107,6 +112,10 @@ class DatabaseSeeder extends Seeder
 
         // atendimentos de demonstracao no primeiro paciente (Ana)
         $ana = Patient::where('cpf', '111.222.333-44')->where('is_demo', true)->first();
+
+        if ($ana) {
+            AnotacoesDemoAntigas::acertar($ana, $atendimentosDemo); // bancos semeados antes, sem acento
+        }
         if ($ana && $ana->atendimentos()->count() === 0) {
             foreach ($atendimentosDemo as $a) {
                 $ana->atendimentos()->create([
@@ -133,9 +142,9 @@ class DatabaseSeeder extends Seeder
         if (AuditLog::where('is_demo', true)->count() === 0 && $ana) {
             $logsDemo = [
                 ['email' => 'estagiaria.demo@example.com', 'role' => 'estagiario', 'action' => 'paciente.cadastrar', 'desc' => 'Cadastro de paciente', 'dias' => 14],
-                ['email' => 'estagiaria.demo@example.com', 'role' => 'estagiario', 'action' => 'atendimento.registrar', 'desc' => 'Atendimento registrado no historico', 'dias' => 14],
+                ['email' => 'estagiaria.demo@example.com', 'role' => 'estagiario', 'action' => 'atendimento.registrar', 'desc' => 'Atendimento registrado no histórico', 'dias' => 14],
                 ['email' => 'tutora.demo@example.com', 'role' => 'tutor', 'action' => 'paciente.editar', 'desc' => 'Paciente editado', 'dias' => 6],
-                ['email' => 'tutora.demo@example.com', 'role' => 'tutor', 'action' => 'paciente.imprimir.historico', 'desc' => 'Impressao do historico', 'dias' => 2],
+                ['email' => 'tutora.demo@example.com', 'role' => 'tutor', 'action' => 'paciente.imprimir.historico', 'desc' => 'Impressão do histórico', 'dias' => 2],
             ];
             foreach ($logsDemo as $l) {
                 AuditLog::create([

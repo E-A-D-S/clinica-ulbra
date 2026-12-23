@@ -47,7 +47,7 @@
   @endforeach
 @endif
 
-<p class="rodape">Documento gerado em {{ now()->format('d/m/Y \à\s H:i') }} — Clínica Escola ULBRA. Uso restrito, sob sigilo profissional.</p>
+<p class="rodape">Documento gerado em {{ \App\Support\Hora::local()->format('d/m/Y \à\s H:i') }} — Clínica Escola ULBRA. Uso restrito, sob sigilo profissional.</p>
 
 </body>
 </html>

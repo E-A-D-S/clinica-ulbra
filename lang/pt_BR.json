@@ -5,5 +5,9 @@
     "Page Expired": "Página expirada",
     "Too Many Requests": "Muitas tentativas",
     "Server Error": "Erro no servidor",
-    "Service Unavailable": "Serviço indisponível"
+    "Service Unavailable": "Serviço indisponível",
+    "The provided password does not match your current password.": "A senha atual está incorreta.",
+    "The provided password was incorrect.": "A senha informada está incorreta.",
+    "The provided two factor authentication code was invalid.": "O código do aplicativo está incorreto.",
+    "The provided two factor recovery code was invalid.": "O código de recuperação está incorreto."
 }

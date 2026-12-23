@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Donos principais da clinica (e-mails separados por virgula). Fica so na variavel de ambiente,
+    // nunca no codigo. Vazio: valem os donos ja gravados no banco.
+    'donos' => env('CLINICA_DONOS', ''),
+
     // Valvula de emergencia do CSP: se o VLibras (tradutor de Libras) quebrar em producao,
     // CSP_SCRIPTS_INLINE=true devolve 'unsafe-inline' aos scripts, sem mexer no codigo.
     // O padrao (false) e o seguro.

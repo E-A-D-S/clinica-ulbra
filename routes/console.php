@@ -1,3 +1,3 @@
 <?php
 
-// Sem comandos agendados nem comandos proprios por enquanto.
+// Sem comandos agendados. Os comandos proprios ficam em app/Console/Commands.

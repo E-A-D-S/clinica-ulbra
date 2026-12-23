@@ -10,48 +10,57 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow">
   <title>@yield('title', 'Clínica ULBRA')</title>
-  <script src="/js/tema.js"></script>
-  <link rel="stylesheet" href="/css/app.css">
-  @yield('scriptsjs')
+  @yield('antes')
+  <script src="@ativo('js/tema.js')"></script>
+  <link rel="preload" href="@ativo('fontes/gabriela.woff2')" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="@ativo('css/clinica.css')">
+  @yield('estilos')
 </head>
-<body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<body class="@yield('corpo')">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   @include('aviso-portfolio')
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="{{ route('paciente.homeScreen') }}">
-        <img class="brand-logo" src="/img/ulbra.png" alt="ULBRA">
-        <span>Clínica <b>ULBRA</b></span>
+  <header class="topo">
+    <div class="topo-dentro">
+      <a class="marca" href="{{ route('paciente.homeScreen') }}">
+        <img src="@ativo('img/ulbra.webp')" width="120" height="160" alt="ULBRA">
+        <span class="marca-nome">Clínica <b>ULBRA</b></span>
       </a>
-      <nav class="topbar-actions">
+      <nav aria-label="Principal">
+        @yield('passo-topo')
         @auth
           @can('pacientes.ver')
-            <a class="btn btn-ghost btn-sm" href="{{ route('paciente.index') }}">Painel</a>
+            <a class="topo-elo" href="{{ route('paciente.index') }}" @if(request()->routeIs('paciente.index')) aria-current="page" @endif>Painel</a>
           @endcan
-          <a class="btn btn-ghost btn-sm" href="{{ route('seguranca') }}">Segurança</a>
-          <form action="/logout" method="post" style="display:inline">
+          <a class="topo-elo" href="{{ route('seguranca') }}" @if(request()->routeIs('seguranca')) aria-current="page" @endif>Segurança</a>
+          <form action="/logout" method="post">
             @csrf
-            <button class="btn btn-ghost btn-sm" type="submit">Sair</button>
+            <button class="topo-elo" type="submit">Sair</button>
           </form>
         @else
-          <a class="btn btn-ghost btn-sm" href="/login">Entrar</a>
+          <a class="topo-elo topo-entrar" href="/login" @if(request()->routeIs('login')) aria-current="page" @endif>Entrar</a>
         @endauth
-        <button class="theme-toggle" type="button" data-alternar-tema aria-label="Alternar tema claro e escuro" title="Alternar tema">
-          <span class="theme-icon">🌙</span>
-        </button>
+        @include('parts.topo-tema')
       </nav>
     </div>
   </header>
 
-  <main class="container main" id="conteudo">
-    @if(session()->has('paciente'))
-      <div class="alert alert-success" role="status" aria-live="polite">{{ session()->get('paciente') }}</div>
+  <main id="conteudo">
+    @hasSection('aviso-proprio')
+    @else
+      @if(session()->has('paciente'))
+        <div class="aviso aviso-certo aviso-pagina @yield('aviso-classe')" role="status" aria-live="polite">{{ session()->get('paciente') }}</div>
+      @endif
     @endif
     @yield('content')
   </main>
 
-  <footer class="footer">
-    <div class="container">Clínica Escola ULBRA &middot; Sistema de gestão de pacientes &middot; <a class="link" href="{{ route('privacidade') }}">Política de Privacidade</a></div>
+  <footer class="pe">
+    <div class="pe-dentro">
+      <span>Clínica Escola ULBRA</span>
+      <span>Sistema de gestão de pacientes</span>
+      <a href="{{ route('privacidade') }}">Política de Privacidade</a>
+      @yield('credito')
+    </div>
   </footer>
 
   {{-- VLibras (tradutor de Libras): so nas paginas publicas que pedem (@section('vlibras')).
@@ -63,10 +72,10 @@
       <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
     </div>
     <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-    <script src="/js/vlibras.js"></script>
+    <script src="@ativo('js/vlibras.js')"></script>
   @endif
 
-  <script src="/js/app.js"></script>
+  <script src="@ativo('js/app.js')" defer></script>
   @yield('scripts')
 </body>
 </html>

@@ -21,6 +21,11 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- o que o .env de quem roda (ou o terminal) tiver nao muda o resultado dos testes -->
+        <env name="APP_URL" value="http://localhost" force="true"/>
+        <server name="APP_URL" value="http://localhost"/>
+        <env name="CLINICA_DONOS" value="" force="true"/>
+        <server name="CLINICA_DONOS" value=""/>
         <env name="APP_KEY" value="base64:S0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0s="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

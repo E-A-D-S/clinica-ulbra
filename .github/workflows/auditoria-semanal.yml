@@ -1,0 +1,31 @@
+name: Auditoria semanal das dependencias
+
+# O testes.yml so roda quando ha push. Uma falha descoberta depois numa biblioteca ja instalada
+# apareceria so no proximo commit: este agendamento confere o composer.lock toda segunda-feira.
+# O agendamento so vale na branch principal (e o GitHub o pausa apos 60 dias sem atividade no repositorio).
+
+on:
+  schedule:
+    - cron: '17 11 * * 1' # segunda, 08:17 de Brasilia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composer-audit:
+    name: composer audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Procurar avisos de seguranca no composer.lock
+        run: composer audit --locked --no-interaction

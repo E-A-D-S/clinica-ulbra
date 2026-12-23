@@ -3,18 +3,16 @@
 @section('vlibras', 'sim')
 @section('content')
 
-<div class="section-head">
-  <div>
-    <h1>Política de Privacidade</h1>
-    <p class="muted">Como tratamos e protegemos seus dados (LGPD) &middot; <a class="link" href="{{ route('paciente.homeScreen') }}">Voltar</a></p>
-  </div>
+<div class="painel-faixa">
+  <h1>Política de Privacidade</h1>
+  <p class="painel-sub"><span>Como tratamos e protegemos seus dados (LGPD)</span> <a href="{{ route('paciente.homeScreen') }}">Voltar</a></p>
 </div>
 
+<div class="leitura">
 @if (! config('clinica.guardar_cadastro'))
-  <div class="alert alert-success" role="note" style="max-width:820px"><b>Nesta versão de portfólio, o cadastro público não guarda nem envia o que você preencher.</b> O texto abaixo mostra como a política seria no uso real da clínica.</div>
+  <div class="aviso aviso-certo" role="note"><b>Nesta versão de portfólio, o cadastro público não guarda nem envia o que você preencher.</b> O texto abaixo mostra como a política seria no uso real da clínica.</div>
 @endif
-<div class="card" style="max-width:820px;line-height:1.7">
-  <p class="muted" style="margin-top:0">Última atualização: {{ now()->format('d/m/Y') }}. Projeto acadêmico da Clínica Escola de Psicologia da ULBRA.</p>
+  <p class="apoio">{{-- data da ultima mudanca do TEXTO da politica (git: 01c994a). Mudou o texto, mude aqui --}}Última atualização: 24/08/2026. Projeto acadêmico da Clínica Escola de Psicologia da ULBRA.</p>
 
   <h2>1. Quem trata os dados</h2>
   <p>A Clínica Escola de Psicologia da ULBRA de São Jerônimo é a responsável pelo tratamento dos dados informados neste sistema. Contato: <b>clinicaescolasj@gmail.com</b>.</p>

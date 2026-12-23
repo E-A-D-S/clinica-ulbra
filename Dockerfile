@@ -31,9 +31,11 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
     && printf 'ServerTokens Prod\nServerSignature Off\nTraceEnable Off\n' > /etc/apache2/conf-available/seguranca.conf \
     && a2enconf seguranca
 
+# KeepAlive desligado: com 6 processos, cada conexao ociosa segurava um deles por 5 s, e 5 visitas
+# juntas esperavam de 7 a 40 s pelo inicio (medido); sem ele, menos de 2 s.
 # Poucos processos: cada login usa ~19 MB so para o hash e o plano do Render tem ~512 MB.
 # 6 processos x (~35 MB do PHP + 19 MB do hash) cabem com folga; mais que isso estoura a memoria.
-RUN printf '<IfModule mpm_prefork_module>\n    StartServers 2\n    MinSpareServers 1\n    MaxSpareServers 3\n    MaxRequestWorkers 6\n    MaxConnectionsPerChild 500\n</IfModule>\n' > /etc/apache2/conf-available/processos.conf \
+RUN printf 'KeepAlive Off\n<IfModule mpm_prefork_module>\n    StartServers 2\n    MinSpareServers 1\n    MaxSpareServers 3\n    MaxRequestWorkers 6\n    MaxConnectionsPerChild 500\n</IfModule>\n' > /etc/apache2/conf-available/processos.conf \
     && a2enconf processos
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

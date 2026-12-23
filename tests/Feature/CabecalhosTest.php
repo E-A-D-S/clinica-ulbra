@@ -49,7 +49,7 @@ class CabecalhosTest extends TestCase
         ]);
 
         // paginas publicas: com VLibras, as 3 APIs de traducao e o jsDelivr so no caminho dele
-        foreach (['/login', '/form', '/home', '/privacidade', '/forgot-password'] as $url) {
+        foreach (['/form', '/home', '/privacidade'] as $url) {
             $r = $this->get($url);
             $csp = (string) $r->headers->get('Content-Security-Policy');
             $this->assertStringContainsString('vlibras-plugin.js', $r->getContent(), $url);

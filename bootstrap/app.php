@@ -37,8 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/paciente');
 
-        // cabecalhos de seguranca em TODA resposta (inclusive erros e paginas publicas)
-        $middleware->append(SecurityHeaders::class);
+        // cabecalhos de seguranca em TODA resposta (inclusive erros e paginas publicas). Vai por fora de
+        // tudo: assim a pagina de manutencao (503), que responde antes dos outros, tambem leva os cabecalhos
+        $middleware->prepend(SecurityHeaders::class);
 
         // conta de demonstracao: somente leitura
         $middleware->web(append: [ProtegeContaDemo::class, IgualaRedefinicaoDeSenha::class]);

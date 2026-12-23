@@ -15,6 +15,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 use Spatie\Permission\Models\Role;
 
@@ -114,6 +115,22 @@ class UserController extends Controller
         return (bool) optional(Auth::user())->ehDemo();
     }
 
+    // CPF, RG e motivo da consulta nao voltam depois de um erro: assim nem passam pela sessao,
+    // e a promessa de que o cadastro nao guarda nada vale tambem para o envio recusado
+    private function naoDevolverDadosSensiveis(Request $request): void
+    {
+        $campos = ['cpf', 'rg', 'consultation'];
+        if ($request->anyFilled($campos)) {
+            $request->session()->flash('preencher_de_novo', true);
+        }
+        // o que volta para a tela sai do corpo (formulario ou JSON) e do endereco
+        foreach ($campos as $campo) {
+            $request->request->remove($campo);
+            $request->query->remove($campo);
+            $request->json()->remove($campo);
+        }
+    }
+
     public function store(Request $request)
     {
         // A conta de demonstracao nao envia o formulario publico (defesa em profundidade:
@@ -127,17 +144,23 @@ class UserController extends Controller
             return back();
         }
 
-        // consentimento LGPD + e-mail obrigatorios no cadastro publico
-        $request->validate([
-            'consentimento' => 'accepted',
-            'email'         => 'required|email|max:120',
-        ], [
-            'consentimento.accepted' => 'E necessario concordar com o uso dos dados para continuar.',
-            'email.required'         => 'Informe um e-mail para receber a confirmacao do cadastro.',
-        ]);
+        try {
+            // consentimento LGPD + e-mail obrigatorios no cadastro publico
+            $request->validate([
+                'consentimento' => 'accepted',
+                'email'         => 'required|email|max:120',
+            ], [
+                'consentimento.accepted' => 'É necessário concordar com o uso dos dados para continuar.',
+                'email.required'         => 'Informe um e-mail para receber a confirmação do cadastro.',
+            ]);
 
-        // validacao server-side de todos os campos
-        $dados = $request->validate($this->regras());
+            // validacao server-side de todos os campos
+            $dados = $request->validate($this->regras());
+        } catch (ValidationException $e) {
+            $this->naoDevolverDadosSensiveis($request);
+
+            throw $e;
+        }
 
         // portfolio: tudo e conferido como no uso real, mas nada e gravado nem enviado
         if (! config('clinica.guardar_cadastro')) {
@@ -155,19 +178,19 @@ class UserController extends Controller
 
             if ($patient->email) {
                 Mail::to($patient->email)
-                    ->send(new CadastroPaciente($patient, 'Cadastro recebido - Clinica Escola ULBRA', 'emails.confirmacao'));
+                    ->send(new CadastroPaciente($patient, 'Cadastro recebido - Clínica Escola ULBRA', 'emails.confirmacao'));
             }
         } catch (\Throwable $e) {
             Log::warning('Falha ao enviar e-mail de cadastro: ' . $e->getMessage());
         }
 
-        return redirect()->route('paciente.home')->with('paciente', 'Cadastro feito com sucesso! Enviamos uma confirmacao para o seu e-mail.');
+        return redirect()->route('paciente.home')->with('paciente', 'Cadastro feito com sucesso! Enviamos uma confirmação para o seu e-mail.');
     }
 
     public function destroy($id)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: acoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: ações estão desabilitadas.');
         }
         $patient = Patient::find($id);
         if (!$patient) {
@@ -176,7 +199,7 @@ class UserController extends Controller
         // soft delete: o registro sai da lista ativa mas fica guardado (prontuario)
         $patient->delete();
         $this->registrarAuditoria('paciente.arquivar', $patient, 'Paciente arquivado');
-        return redirect()->route('paciente.index')->with('paciente', 'Paciente arquivado. O historico continua guardado.');
+        return redirect()->route('paciente.index')->with('paciente', 'Paciente arquivado. O histórico continua guardado.');
     }
 
     public function edit($id)
@@ -185,7 +208,7 @@ class UserController extends Controller
         if (!$patient) {
             return redirect()->route('paciente.index');
         }
-        $this->auditarAbertura('paciente.abrir.edicao', $patient, 'Abriu a ficha para edicao');
+        $this->auditarAbertura('paciente.abrir.edicao', $patient, 'Abriu a ficha para edição');
         return view('admin.edit', compact('patient'));
     }
 
@@ -195,14 +218,14 @@ class UserController extends Controller
         if (!$patient) {
             return redirect()->route('paciente.index');
         }
-        $this->auditarAbertura('paciente.visualizar', $patient, 'Abriu o prontuario');
+        $this->auditarAbertura('paciente.visualizar', $patient, 'Abriu o prontuário');
         return view('admin.view', compact('patient'));
     }
 
     public function update(Request $request, $id)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: edicoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: edições estão desabilitadas.');
         }
         $patient = Patient::findOrFail($id);
 
@@ -218,7 +241,7 @@ class UserController extends Controller
     {
         // withTrashed: permite imprimir o contrato tambem de paciente arquivado
         $data = $this->pacientesQuery(true)->findOrFail($id);
-        $this->registrarAuditoria('paciente.imprimir.ficha', $data, 'Impressao da ficha/contrato');
+        $this->registrarAuditoria('paciente.imprimir.ficha', $data, 'Impressão da ficha/contrato');
         $pdf = Pdf::loadView('pdf.dicePatient', compact('data'));
         return $pdf->stream('dicePatient.pdf');
     }
@@ -260,7 +283,7 @@ class UserController extends Controller
     public function usuariosStore(Request $request)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: acoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: ações estão desabilitadas.');
         }
 
         $dados = $request->validate([
@@ -268,7 +291,7 @@ class UserController extends Controller
             'role'  => 'required|in:tutor,estagiario',
         ], [
             'email.required' => 'Informe o e-mail da pessoa.',
-            'role.in'        => 'Papel invalido.',
+            'role.in'        => 'Papel inválido.',
         ]);
 
         $email = strtolower(trim($dados['email']));
@@ -277,7 +300,7 @@ class UserController extends Controller
         $role = $this->usuarioEhDono() ? $dados['role'] : 'estagiario';
 
         // nao permite recriar/alterar um dono principal por aqui, nem a equipe ficticia
-        if ($email === User::EMAIL_DEMO || str_ends_with($email, '@example.com') || in_array($email, $this->adminsAutorizados(), true)) {
+        if ($email === User::EMAIL_DEMO || str_ends_with($email, '@example.com') || Acesso::ehDonoPrincipal($email)) {
             return back()->with('paciente', 'Este e-mail não pode receber acesso por aqui.');
         }
 
@@ -296,7 +319,7 @@ class UserController extends Controller
             AuthorizedUser::create(['email' => $email, 'role' => $role, 'active' => true, 'invited_by' => Auth::id(), 'is_demo' => false]);
         }
         $this->aplicarPapelNoUsuario($email, $role);
-        $this->registrarAuditoria('usuario.autorizar', null, "Autorizou {$email} como {$role}");
+        $this->registrarAuditoria('usuario.autorizar', null, "Autorizou {$email} como " . ($role === 'estagiario' ? 'estagiário' : $role));
 
         return redirect()->route('paciente.usuarios')->with('paciente', 'Acesso liberado para ' . $email . ' (' . Rbac::rotulo($role) . ').');
     }
@@ -304,7 +327,7 @@ class UserController extends Controller
     // valida se o usuario atual pode gerenciar aquele registro
     private function podeGerenciar(AuthorizedUser $alvo): bool
     {
-        if ($alvo->is_demo || in_array(strtolower($alvo->email), $this->adminsAutorizados(), true)) {
+        if ($alvo->is_demo || Acesso::ehDonoPrincipal($alvo->email)) {
             return false; // dono principal e equipe ficticia nao se alteram por aqui
         }
         if ($this->usuarioEhDono()) {
@@ -317,11 +340,11 @@ class UserController extends Controller
     public function usuariosToggle($id)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: acoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: ações estão desabilitadas.');
         }
         $alvo = AuthorizedUser::findOrFail($id);
         if (!$this->podeGerenciar($alvo)) {
-            return back()->with('paciente', 'Voce nao tem permissao para alterar este acesso.');
+            return back()->with('paciente', 'Você não tem permissão para alterar este acesso.');
         }
         $alvo->active = !$alvo->active;
         $alvo->save();
@@ -335,11 +358,11 @@ class UserController extends Controller
     public function usuariosDestroy($id)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: acoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: ações estão desabilitadas.');
         }
         $alvo = AuthorizedUser::findOrFail($id);
         if (!$this->podeGerenciar($alvo)) {
-            return back()->with('paciente', 'Voce nao tem permissao para remover este acesso.');
+            return back()->with('paciente', 'Você não tem permissão para remover este acesso.');
         }
         $email = $alvo->email;
         $this->aplicarPapelNoUsuario($email, null); // remove o acesso do usuario
@@ -376,7 +399,7 @@ class UserController extends Controller
     public function restaurar($id)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: acoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: ações estão desabilitadas.');
         }
         $patient = Patient::onlyTrashed()->findOrFail($id);
         $patient->restore();
@@ -388,7 +411,7 @@ class UserController extends Controller
     public function storeAtendimento(Request $request, $id)
     {
         if ($this->demoBloqueado()) {
-            return back()->with('paciente', 'Modo demonstracao: acoes estao desabilitadas.');
+            return back()->with('paciente', 'Modo demonstração: ações estão desabilitadas.');
         }
         $patient = Patient::findOrFail($id);
         $dados = $request->validate([
@@ -397,15 +420,15 @@ class UserController extends Controller
             'anotacoes'    => 'required|string|max:5000',
         ]);
         $patient->atendimentos()->create($dados);
-        $this->registrarAuditoria('atendimento.registrar', $patient, 'Atendimento registrado no historico');
-        return redirect()->route('paciente.view', $patient->id)->with('paciente', 'Atendimento registrado no historico.');
+        $this->registrarAuditoria('atendimento.registrar', $patient, 'Atendimento registrado no histórico');
+        return redirect()->route('paciente.view', $patient->id)->with('paciente', 'Atendimento registrado no histórico.');
     }
 
     public function historicoPdf($id)
     {
         $patient = $this->pacientesQuery(true)->findOrFail($id);
         $atendimentos = $patient->atendimentos()->get();
-        $this->registrarAuditoria('paciente.imprimir.historico', $patient, 'Impressao do historico');
+        $this->registrarAuditoria('paciente.imprimir.historico', $patient, 'Impressão do histórico');
         $pdf = Pdf::loadView('pdf.historico', compact('patient', 'atendimentos'));
         return $pdf->stream('historico-' . $patient->id . '.pdf');
     }
@@ -423,12 +446,6 @@ class UserController extends Controller
     public function redirectGoogle()
     {
         return Socialite::driver('google')->redirect();
-    }
-
-    // e-mails autorizados como admin (staff da clinica)
-    private function adminsAutorizados()
-    {
-        return Acesso::DONOS;
     }
 
     public function callbackGoogle()
@@ -459,7 +476,7 @@ class UserController extends Controller
         } else {
             // forceFill: email_verified_at nao e preenchivel em massa (a versao antiga perdia esse campo)
             $user = (new User)->forceFill([
-                'name' => $googleUser->getName() ?: 'Usuario Google',
+                'name' => $googleUser->getName() ?: 'Usuário Google',
                 'email' => $email,
                 'password' => bcrypt(Str::random(40)),
                 'email_verified_at' => now(),

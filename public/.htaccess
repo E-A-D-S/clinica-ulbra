@@ -9,6 +9,9 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    # Versao no nome: /v-<versao>/css|js|img|fontes/... e o mesmo arquivo de public/ (App\Support\Ativos)
+    RewriteRule ^v-[0-9a-f]{10}/((?:css|js|img|fontes)/.+)$ $1 [L]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
@@ -18,4 +21,13 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# So o endereco com versao pode ser guardado por um ano. Paginas, fichas e PDFs nao passam por aqui.
+<IfModule mod_headers.c>
+    <If "%{THE_REQUEST} =~ m#^(GET|HEAD) /v-[0-9a-f]{10}/(css|js|img|fontes)/#">
+        # so quando o arquivo foi entregue: um 404 (ou a pagina 500) nunca fica guardado
+        Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} == 200 || %{REQUEST_STATUS} == 304"
+        Header set X-Content-Type-Options "nosniff"
+    </If>
 </IfModule>

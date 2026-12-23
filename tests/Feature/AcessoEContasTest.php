@@ -58,9 +58,10 @@ class AcessoEContasTest extends TestCase
     public function test_atualizacao_do_banco_no_ar_nao_tranca_a_equipe_atual(): void
     {
         // banco da versao no ar: equipe criada pelo Google (sem verificacao) e com papel
-        $dono = $this->contaDaVersaoAntiga('dono@exemplo.com', 'dono');
+        $dono = $this->contaDaVersaoAntiga('dono@clinica.test', 'dono');
         $tutora = $this->contaDaVersaoAntiga('tutora@clinica.test', 'tutor');
         $estagiaria = $this->contaDaVersaoAntiga('estagiaria@clinica.test', 'estagiario');
+        $this->autorizar('dono@clinica.test', 'dono');
         $this->autorizar('tutora@clinica.test', 'tutor');
         $this->autorizar('estagiaria@clinica.test', 'estagiario');
         $semPapel = $this->contaDaVersaoAntiga('visitante@clinica.test', null);
@@ -74,7 +75,7 @@ class AcessoEContasTest extends TestCase
         $this->assertSame([], $semPapel->fresh()->getRoleNames()->all());
 
         // 2) e todos entram: o Google confirma o e-mail e a conta passa a ser verificada
-        foreach (['dono@exemplo.com' => 'paciente.index', 'tutora@clinica.test' => 'paciente.index', 'estagiaria@clinica.test' => 'paciente.index'] as $email => $rota) {
+        foreach (['dono@clinica.test' => 'paciente.index', 'tutora@clinica.test' => 'paciente.index', 'estagiaria@clinica.test' => 'paciente.index'] as $email => $rota) {
             $this->flushSession();
             $this->google($email);
             $this->get('/auth/google/callback')->assertRedirect(route($rota));
@@ -192,10 +193,11 @@ class AcessoEContasTest extends TestCase
 
     public function test_google_pede_o_codigo_do_2fa_quando_ele_esta_ativo(): void
     {
-        $u = $this->contaDaVersaoAntiga('dono@exemplo.com', 'dono');
+        $u = $this->contaDaVersaoAntiga('dono@clinica.test', 'dono');
+        $this->autorizar('dono@clinica.test', 'dono');
         $u->forceFill(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_recovery_codes' => encrypt('[]'), 'two_factor_confirmed_at' => now()])->save();
 
-        $this->google('dono@exemplo.com');
+        $this->google('dono@clinica.test');
         $r = $this->get('/auth/google/callback');
         $r->assertRedirect(route('two-factor.login'));
         $this->assertGuest();
@@ -209,8 +211,9 @@ class AcessoEContasTest extends TestCase
 
     public function test_google_nunca_grava_lembrar_de_mim(): void
     {
-        $this->contaDaVersaoAntiga('dono@exemplo.com', 'dono');
-        $this->google('dono@exemplo.com');
+        $this->contaDaVersaoAntiga('dono@clinica.test', 'dono');
+        $this->autorizar('dono@clinica.test', 'dono');
+        $this->google('dono@clinica.test');
         $r = $this->get('/auth/google/callback');
         $r->assertRedirect(route('paciente.index'));
         $this->assertAuthenticated();

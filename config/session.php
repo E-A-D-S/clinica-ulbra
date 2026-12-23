@@ -46,7 +46,10 @@ return [
     |
     */
 
-    'encrypt' => false,
+    // cifrada: o que passa pela sessao (dados digitados que voltam apos um erro, por exemplo)
+    // nao fica legivel no banco
+    // so um "false" escrito desliga: variavel vazia ou com outro texto continua cifrando
+    'encrypt' => env('SESSION_ENCRYPT') !== false,
 
     /*
     |--------------------------------------------------------------------------

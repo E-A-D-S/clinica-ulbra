@@ -30,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // @ativo('css/clinica.css'): endereco com a versao no nome (App\Support\Ativos)
+        \Illuminate\Support\Facades\Blade::directive('ativo', fn (string $caminho) => "<?php echo e(\App\Support\Ativos::url({$caminho})); ?>");
+
+        // @invalido('name', 'f-name'): marca o campo recusado pelo servidor e aponta para o aviso dele
+        \Illuminate\Support\Facades\Blade::directive('invalido', fn (string $args) => "<?php [\$c, \$i] = [{$args}]; if (\$errors->has(\$c)) { echo 'aria-invalid=\"true\" aria-describedby=\"'.e(\$i).'-erro\"'; } ?>");
+
         // todo {id} das rotas e numero: texto no lugar do id vira 404, nunca consulta estranha
         \Illuminate\Support\Facades\Route::pattern('id', '[0-9]+');
 

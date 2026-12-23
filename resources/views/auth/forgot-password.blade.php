@@ -1,34 +1,21 @@
-@extends('layout')
+@extends('auth.layout')
 @section('title','Recuperar senha · Clínica ULBRA')
-@section('vlibras', 'sim')
-@section('content')
-
-<div class="auth-wrap">
-  <div class="card auth-card">
-    <div class="auth-head">
-      <img class="auth-logo" src="/img/ulbra.png" alt="ULBRA">
-      <h1>Recuperar senha</h1>
-      <p class="muted">Informe seu e-mail e enviaremos um link para você criar uma nova senha.</p>
-    </div>
-
+@section('titulo', 'Recuperar senha')
+@section('texto', 'Informe seu e-mail e enviaremos um link para você criar uma nova senha.')
+@section('formulario')
     @if (session('status'))
-      <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
-    @if ($errors->any())
-      <div class="alert alert-danger">
-        @foreach ($errors->all() as $erro)<div>{{ $erro }}</div>@endforeach
-      </div>
+      <div class="aviso aviso-certo" role="status">{{ session('status') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" data-ajuda-erro>
       @csrf
-      <div class="field"><label for="email">E-mail</label>
-        <input class="input" id="email" type="email" name="email" value="{{ old('email') }}" required autofocus></div>
-      <button type="submit" class="btn btn-primary btn-block">Enviar link de recuperação</button>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input class="entrada" id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" @invalido('email', 'email') required autofocus>
+        <x-erro campo="email" id="email" />
+      </div>
+      <button type="submit" class="botao botao-passo larga">Enviar link de recuperação</button>
     </form>
 
-    <p class="auth-alt"><a class="link" href="{{ route('login') }}">Voltar ao login</a></p>
-  </div>
-</div>
-
+    <p class="ent-volta"><a href="{{ route('login') }}">Voltar ao login</a></p>
 @endsection

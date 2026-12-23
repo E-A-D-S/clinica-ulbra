@@ -1,32 +1,17 @@
-@extends('layout')
+@extends('auth.layout')
 @section('title','Confirmar senha · Clínica ULBRA')
-@section('content')
-
-<div class="auth-wrap">
-  <div class="card auth-card">
-    <div class="auth-head">
-      <img class="auth-logo" src="/img/ulbra.png" alt="ULBRA">
-      <h1>Confirmar senha</h1>
-      <p class="muted">Esta é uma área protegida. Confirme sua senha para continuar.</p>
-    </div>
-
-    @if ($errors->any())
-      <div class="alert alert-danger" role="alert">
-        @foreach ($errors->all() as $erro)<div>{{ $erro }}</div>@endforeach
-      </div>
-    @endif
-
-    <form method="POST" action="{{ route('password.confirm') }}">
+@section('titulo', 'Confirmar senha')
+@section('texto', 'Esta é uma área protegida. Confirme sua senha para continuar.')
+@section('formulario')
+    <form method="POST" action="{{ route('password.confirm') }}" data-ajuda-erro>
       @csrf
 
-      <div class="field">
+      <div class="campo">
         <label for="password">Senha</label>
-        <input class="input" id="password" type="password" name="password" required autocomplete="current-password" autofocus>
+        <input class="entrada" id="password" type="password" name="password" autocomplete="current-password" @invalido('password', 'password') required autofocus>
+        <x-erro campo="password" id="password" />
       </div>
 
-      <button type="submit" class="btn btn-primary btn-block">Confirmar</button>
+      <button type="submit" class="botao botao-passo larga">Confirmar</button>
     </form>
-  </div>
-</div>
-
 @endsection

@@ -2,81 +2,78 @@
 @section('title','Paciente · '.$patient->name)
 @section('content')
 
-<div class="section-head">
-  <div>
-    <h1>{{ $patient->name }}</h1>
-    <p class="muted">Ficha do paciente</p>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    @can('pacientes.imprimir')
-    <a class="btn btn-primary" href="{{ route('paciente.generatePdf',$patient->id) }}" target="_blank">Imprimir contrato</a>
-    <a class="btn btn-soft" href="{{ route('paciente.historico',$patient->id) }}" target="_blank">Imprimir histórico</a>
-    @endcan
-    <a class="btn btn-ghost" href="{{ route('paciente.index') }}">Voltar</a>
-  </div>
-</div>
-
-<div class="card">
-  <div class="detail-grid">
-    <div><span class="dt-label">Idade</span><span class="dt-val">{{ \Carbon\Carbon::parse($patient->birth_date)->age }} anos</span></div>
-    <div><span class="dt-label">Nascimento</span><span class="dt-val">{{ \Carbon\Carbon::parse($patient->birth_date)->format('d/m/Y') }}</span></div>
-    <div><span class="dt-label">Estado civil</span><span class="dt-val">{{ $patient->marital_status ?: '—' }}</span></div>
-    <div><span class="dt-label">E-mail</span><span class="dt-val">{{ $patient->email ?: '—' }}</span></div>
-    <div><span class="dt-label">Telefone</span><span class="dt-val">{{ $patient->telephone }}</span></div>
-    <div><span class="dt-label">RG</span><span class="dt-val">{{ $patient->rg }}</span></div>
-    <div><span class="dt-label">CPF</span><span class="dt-val">{{ $patient->cpf }}</span></div>
-    <div><span class="dt-label">Endereço</span><span class="dt-val">{{ $patient->address }}, {{ $patient->house_number }} &middot; {{ $patient->district }}</span></div>
-    <div><span class="dt-label">Cidade</span><span class="dt-val">{{ $patient->city }}</span></div>
-    <div><span class="dt-label">Horário de preferência</span><span class="dt-val">{{ $patient->time_service }}</span></div>
-    @if(\Carbon\Carbon::parse($patient->birth_date)->age < 18)
-      <div><span class="dt-label">Responsável</span><span class="dt-val">{{ $patient->name_father ?: '—' }}</span></div>
-    @endif
-  </div>
-
-  <div style="margin-top:20px">
-    <span class="dt-label">Motivo da consulta</span>
-    <p style="margin:6px 0 0">{{ $patient->consultation }}</p>
-  </div>
-</div>
-
-<div class="section-head" style="margin-top:34px">
-  <h2 style="margin:0">Histórico de atendimentos</h2>
-</div>
-
-@if ($errors->any())
-  <div class="alert alert-danger">
-    @foreach ($errors->all() as $erro)<div>{{ $erro }}</div>@endforeach
-  </div>
-@endif
-
-@can('atendimentos.registrar')
-@if(! auth()->user()->ehDemo())
-<div class="card" style="margin-bottom:18px">
-  <form action="{{ route('paciente.atendimento.store',$patient->id) }}" method="post">
-    @csrf
-    <div class="form-grid">
-      <div class="field"><label for="f-data_hora">Data e hora *</label><input id="f-data_hora" class="input" type="datetime-local" name="data_hora" value="{{ old('data_hora') }}" required></div>
-      <div class="field"><label for="f-profissional">Profissional / estagiário</label><input id="f-profissional" class="input" name="profissional" value="{{ old('profissional') }}"></div>
+<div class="painel-faixa">
+  <div class="painel-linha">
+    <div>
+      <h1>{{ $patient->name }}</h1>
+      <p class="painel-sub">Ficha do paciente</p>
     </div>
-    <div class="field"><label for="f-anotacoes">Anotações da sessão *</label><textarea id="f-anotacoes" class="input" name="anotacoes" required>{{ old('anotacoes') }}</textarea></div>
-    <button type="submit" class="btn btn-primary">Registrar atendimento</button>
-  </form>
-</div>
-@endif
-@endcan
-
-@if($patient->atendimentos->count() === 0)
-  <div class="card"><p class="muted" style="margin:0">Nenhum atendimento registrado ainda.</p></div>
-@else
-  @foreach($patient->atendimentos as $at)
-  <div class="card" style="margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-      <b>{{ \Carbon\Carbon::parse($at->data_hora)->format('d/m/Y') }} às {{ \Carbon\Carbon::parse($at->data_hora)->format('H:i') }}</b>
-      @if($at->profissional)<span class="muted">{{ $at->profissional }}</span>@endif
+    <div class="acoes">
+      @can('pacientes.imprimir')
+      <a class="botao botao-linha botao-p" href="{{ route('paciente.generatePdf',$patient->id) }}" target="_blank">Imprimir contrato</a>
+      <a class="botao botao-linha botao-p" href="{{ route('paciente.historico',$patient->id) }}" target="_blank">Imprimir histórico</a>
+      @endcan
+      <a class="botao botao-linha botao-p" href="{{ route('paciente.index') }}">Voltar</a>
     </div>
-    <p style="margin:8px 0 0;white-space:pre-line">{{ $at->anotacoes }}</p>
   </div>
-  @endforeach
-@endif
+</div>
+
+<div class="painel">
+  <div class="painel-corpo ficha">
+    <section class="quadro ficha-dados" aria-label="Dados do paciente">
+      <dl>
+        <dt>Idade</dt><dd>{{ \Carbon\Carbon::parse($patient->birth_date)->age }} anos</dd>
+        <dt>Nascimento</dt><dd>{{ \Carbon\Carbon::parse($patient->birth_date)->format('d/m/Y') }}</dd>
+        <dt>Estado civil</dt><dd>{{ $patient->marital_status ?: '—' }}</dd>
+        <dt>E-mail</dt><dd>{{ $patient->email ?: '—' }}</dd>
+        <dt>Telefone</dt><dd>{{ $patient->telephone }}</dd>
+        <dt>RG</dt><dd>{{ $patient->rg }}</dd>
+        <dt>CPF</dt><dd>{{ $patient->cpf }}</dd>
+        <dt>Endereço</dt><dd>{{ $patient->address }}, {{ $patient->house_number }} &middot; {{ $patient->district }}</dd>
+        <dt>Cidade</dt><dd>{{ $patient->city }}</dd>
+        <dt>Horário de preferência</dt><dd>{{ $patient->time_service }}</dd>
+        @if(\Carbon\Carbon::parse($patient->birth_date)->age < 18)
+          <dt>Responsável</dt><dd>{{ $patient->name_father ?: '—' }}</dd>
+        @endif
+        <dt class="bloco">Motivo da consulta</dt><dd class="bloco">{{ $patient->consultation }}</dd>
+      </dl>
+    </section>
+
+    <div class="pilha">
+      <section class="quadro" aria-labelledby="h-t">
+        <h2 id="h-t">Histórico de atendimentos</h2>
+        @can('atendimentos.registrar')
+        @if(! auth()->user()->ehDemo())
+        <form class="registrar" action="{{ route('paciente.atendimento.store',$patient->id) }}" method="post" data-ajuda-erro>
+          @csrf
+          <div class="dupla">
+            <div class="campo"><label for="f-data_hora">Data e hora *</label><input id="f-data_hora" class="entrada" type="datetime-local" name="data_hora" value="{{ old('data_hora') }}" @invalido('data_hora', 'f-data_hora') required><x-erro campo="data_hora" id="f-data_hora" /></div>
+            <div class="campo"><label for="f-profissional">Profissional / estagiário</label><input id="f-profissional" class="entrada" name="profissional" value="{{ old('profissional') }}" @invalido('profissional', 'f-profissional')><x-erro campo="profissional" id="f-profissional" /></div>
+          </div>
+          <div class="campo"><label for="f-anotacoes">Anotações da sessão *</label><textarea id="f-anotacoes" class="entrada" name="anotacoes" @invalido('anotacoes', 'f-anotacoes') required>{{ old('anotacoes') }}</textarea><x-erro campo="anotacoes" id="f-anotacoes" /></div>
+          <div><button type="submit" class="botao botao-passo">Registrar atendimento</button></div>
+        </form>
+        @endif
+        @endcan
+      </section>
+
+      @if($patient->atendimentos->count() === 0)
+        <div class="quadro"><p class="vazio">Nenhum atendimento registrado ainda.</p></div>
+      @else
+        <ol class="quadro sessoes">
+          @foreach($patient->atendimentos as $at)
+          <li>
+            <p class="sessao-topo">
+              <b>{{ \Carbon\Carbon::parse($at->data_hora)->format('d/m/Y') }} às {{ \Carbon\Carbon::parse($at->data_hora)->format('H:i') }}</b>
+              @if($at->profissional)<span>{{ $at->profissional }}</span>@endif
+            </p>
+            <p class="anotacoes">{{ $at->anotacoes }}</p>
+          </li>
+          @endforeach
+        </ol>
+      @endif
+    </div>
+  </div>
+</div>
 
 @endsection

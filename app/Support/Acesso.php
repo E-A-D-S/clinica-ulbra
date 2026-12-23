@@ -18,8 +18,21 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class Acesso
 {
-    // donos principais (equipe real da clinica)
-    public const DONOS = ['clinicaescolasj@gmail.com', 'dono@exemplo.com'];
+    /** Donos principais definidos na configuracao (CLINICA_DONOS), nunca no codigo. Ver App\Support\Donos. */
+    public static function donosConfigurados(): array
+    {
+        return Donos::configurados();
+    }
+
+    /** Dono principal (protegido na tela de equipe): o da configuracao ou o gravado no banco como dono. */
+    public static function ehDonoPrincipal(string $email): bool
+    {
+        $email = strtolower(trim($email));
+
+        return in_array($email, self::donosConfigurados(), true)
+            || AuthorizedUser::withoutGlobalScope('isola_demo')
+                ->where('is_demo', false)->where('role', 'dono')->whereRaw('lower(email) = ?', [$email])->exists();
+    }
 
     public static function aplicar(User $user, ?string $papel): bool
     {
@@ -51,7 +64,7 @@ class Acesso
     public static function papelAutorizado(string $email): ?string
     {
         $email = strtolower(trim($email));
-        if (in_array($email, self::DONOS, true)) {
+        if (in_array($email, self::donosConfigurados(), true)) {
             return 'dono';
         }
 

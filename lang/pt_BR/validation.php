@@ -40,6 +40,8 @@ return [
         'birth_date' => 'data de nascimento',
         'marital_status' => 'estado civil',
         'telephone' => 'telefone',
+        'rg' => 'RG',
+        'cpf' => 'CPF',
         'address' => 'endereço',
         'Complement' => 'complemento',
         'house_number' => 'número',

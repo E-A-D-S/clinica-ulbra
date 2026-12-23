@@ -6,9 +6,15 @@
 
   function aviso(id, texto, tipo) {
     var caixa = document.createElement('div');
-    caixa.className = 'alert alert-' + (tipo || 'danger');
+    caixa.className = 'aviso ' + (tipo === 'success' ? 'aviso-certo' : 'aviso-erro');
     caixa.setAttribute('role', 'alert');
-    caixa.textContent = texto; // texto puro: nada vindo do servidor vira HTML
+    // texto puro: nada vindo do servidor vira HTML. Uma lista vira uma linha por frase
+    var frases = [].concat(texto);
+    if (frases.length === 1) { caixa.textContent = frases[0]; }
+    else {
+      caixa.className += ' aviso-lista';
+      frases.forEach(function (f) { var p = document.createElement('p'); p.textContent = f; caixa.appendChild(p); });
+    }
     var alvo = document.getElementById(id);
     alvo.replaceChildren(caixa);
   }
@@ -63,8 +69,8 @@
       var r = await chamar('/user/two-factor-authentication', { method: 'POST', headers: cabecalhos });
       if (!r.ok) throw new Error();
       await carregarQr();
-      document.getElementById('acoes-2fa').style.display = 'none';
-      document.getElementById('setup-2fa').style.display = 'block';
+      document.getElementById('acoes-2fa').hidden = true;
+      document.getElementById('setup-2fa').hidden = false;
     } catch (e) {
       aviso('alerta-2fa', 'Não foi possível iniciar a ativação. Tente novamente.');
     }
@@ -77,6 +83,8 @@
       method: 'POST', headers: cabecalhos, body: JSON.stringify({ code: code })
     });
     if (r.ok) {
+      // recarrega para a tela mostrar o estado certo; a marca (sem nenhum código) pede a confirmação e os códigos
+      try { sessionStorage.setItem('2fa-ativado', '1'); } catch (e) {}
       location.reload();
     } else {
       aviso('alerta-2fa', 'Código inválido. Verifique o horário do celular e tente o código atual do app.');
@@ -102,7 +110,7 @@
       li.textContent = c;
       return li;
     }));
-    document.getElementById('recuperacao-2fa').style.display = 'block';
+    document.getElementById('recuperacao-2fa').hidden = false;
   }
 
   async function alterarSenha(ev) {
@@ -122,7 +130,7 @@
       var msg = 'Não foi possível alterar a senha. Verifique os dados.';
       try {
         var j = await r.json();
-        if (j.errors) msg = Object.keys(j.errors).map(function (k) { return j.errors[k].join(' '); }).join(' ');
+        if (j.errors) msg = [].concat.apply([], Object.keys(j.errors).map(function (k) { return j.errors[k]; }));
       } catch (e) {}
       aviso('alerta-senha', msg);
     }
@@ -139,4 +147,12 @@
   // se a configuração estava pendente, já carrega o QR ao abrir a página
   var dados = document.getElementById('dados-seguranca');
   if (dados && dados.getAttribute('data-pendente') === '1') carregarQr();
+
+  /* logo depois de ativar: diz que deu certo e mostra os códigos, pedidos ao mesmo endereço protegido de "Ver códigos" (nada fica guardado no navegador) */
+  var acabou = false;
+  try { acabou = sessionStorage.getItem('2fa-ativado') === '1'; sessionStorage.removeItem('2fa-ativado'); } catch (e) {}
+  if (acabou && dados && dados.getAttribute('data-ativo') === '1') {
+    aviso('alerta-2fa', 'Verificação em duas etapas ativada. Guarde os códigos de recuperação abaixo.', 'success');
+    verCodigos().then(function () { document.getElementById('alerta-2fa').scrollIntoView({ block: 'start' }); });
+  }
 })();
