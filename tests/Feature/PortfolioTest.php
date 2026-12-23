@@ -90,7 +90,8 @@ class PortfolioTest extends TestCase
     {
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS)) as $f) {
             $digitos = preg_replace('/[\s().-]/', '', file_get_contents($f->getPathname()));
-            $this->assertStringNotContainsString('900000000', $digitos, $f->getFilename());
+            // celular do DDD 51 só pode ser o modelo de preenchimento (51 999999999)
+            $this->assertDoesNotMatchRegularExpression('/(?<!\d)51(?!9{9})9\d{8}(?!\d)/', $digitos, $f->getFilename());
         }
         $this->get('/home')->assertSee('(00) 90000-0000');
     }

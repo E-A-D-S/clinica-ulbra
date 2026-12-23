@@ -32,6 +32,9 @@ Antes e depois (dados fictícios):
 - Blade com CSS e JavaScript simples em `public/` (sem Node, sem build)
 - Banco: SQLite (local) ou PostgreSQL (produção)
 
+## Autoria e uso de IA
+Projeto meu, começado como TCC em 2022 e modernizado em 2026. Nas melhorias recentes usei IA (Claude Code) como ferramenta de apoio, para revisar código, ampliar os testes e checar segurança. O escopo, as regras de negócio e as decisões são minhas.
+
 ## Rodando localmente
 Pré-requisitos: PHP 8.3 e Composer.
 
