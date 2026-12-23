@@ -142,7 +142,7 @@ class VisualTest extends TestCase
         $this->from('/form')->post('/paciente/store', ['consentimento' => '1', 'email' => 'a@clinica.test', 'name' => 'Fica Guardado'])->assertRedirect('/form');
         $html = $this->get('/form')->getContent();
 
-        $faltam = ['birth_date', 'telephone', 'rg', 'cpf', 'address', 'Complement', 'house_number', 'city', 'district', 'time_service', 'consultation'];
+        $faltam = ['birth_date', 'telephone', 'rg', 'cpf', 'address', 'house_number', 'city', 'district', 'time_service', 'consultation'];
         $this->assertSame(count($faltam), substr_count($html, 'class="erro-campo"'));
         foreach ($faltam as $campo) {
             $this->assertSame(1, substr_count($html, "id=\"f-{$campo}-erro\""), $campo);

@@ -54,7 +54,7 @@ class PadraoDaClinicaTest extends TestCase
         'rg' => ['RG *', true],
         'cpf' => ['CPF *', true],
         'address' => ['Endereço *', true],
-        'Complement' => ['Complemento *', true],
+        'Complement' => ['Complemento', false],
         'house_number' => ['Número *', true],
         'city' => ['Cidade *', true],
         'district' => ['Bairro *', true],

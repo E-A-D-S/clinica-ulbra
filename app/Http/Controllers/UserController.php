@@ -96,7 +96,7 @@ class UserController extends Controller
             'rg'             => 'required|string|max:20',
             'cpf'            => 'required|string|max:20',
             'address'        => 'required|string|max:150',
-            'Complement'     => 'required|string|max:60',
+            'Complement'     => 'nullable|string|max:60', // opcional desde 2026: pedido de quem testou o piloto
             'house_number'   => 'required|string|max:15',
             'city'           => 'required|string|max:80',
             'district'       => 'required|string|max:80',
@@ -106,6 +106,16 @@ class UserController extends Controller
             'address_father' => 'nullable|string|max:150',
             'city_father'    => 'nullable|string|max:80',
         ];
+    }
+
+    // valida os campos do paciente. O complemento e opcional: em branco, vira texto vazio
+    // (a coluna do banco nao aceita nulo)
+    private function dadosDoPaciente(Request $request): array
+    {
+        $dados = $request->validate($this->regras());
+        $dados['Complement'] = $dados['Complement'] ?? '';
+
+        return $dados;
     }
 
     // Bloqueia escrita APENAS para a conta publica de demonstracao (admin@demo.com),
@@ -155,7 +165,7 @@ class UserController extends Controller
             ]);
 
             // validacao server-side de todos os campos
-            $dados = $request->validate($this->regras());
+            $dados = $this->dadosDoPaciente($request);
         } catch (ValidationException $e) {
             $this->naoDevolverDadosSensiveis($request);
 
@@ -230,7 +240,7 @@ class UserController extends Controller
         $patient = Patient::findOrFail($id);
 
         // validacao + atualizacao so dos campos previstos (sem mass assignment)
-        $dados = $request->validate($this->regras());
+        $dados = $this->dadosDoPaciente($request);
         $patient->update($dados);
         $this->registrarAuditoria('paciente.editar', $patient, 'Paciente editado');
 
